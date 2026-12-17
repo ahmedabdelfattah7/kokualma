@@ -288,3 +288,10 @@ Route (app)
 - The owner has no payment card for R2. Images and the OpenNext incremental cache now use Workers KV; the tag cache stays in D1.
 - Free-plan limits to watch: 100,000 reads and 1,000 writes a day; changes can take about a minute to appear. A traffic spike could stop images loading until the daily reset. R2 remains the option once a card exists.
 - `product_images.r2_key_base` keeps its name (no migration); it is the KV key prefix.
+
+## 2026-12-17: staging deployed
+
+- https://kukoalma-staging.kukoalma.workers.dev (noindex). D1 + KV, test data, Turnstile TEST keys, no email, admin closed (no Access yet).
+- Checked: main pages 200, photos from KV, old-link 308, robots disallow, admin 404 / admin API 403, one fake order KA-1001 (repeat returns the same order; stock 10 -> 9).
+- Worker 1340 KiB gzip. **CPU time 6-118 ms per request (checkout page 104-118 ms, quote API 66 ms), above the free plan's 10 ms limit.** Requests succeeded in testing but may fail under traffic. Needs Workers Paid or optimisation before launch.
+- Not tested: order through the browser form, phone layout on staging, real email, e2e, Lighthouse, backup of staging.
