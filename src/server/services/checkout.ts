@@ -229,13 +229,13 @@ export async function placeOrder(
   }
 
   // 4. Build the single D1 batch. Any statement error rolls the whole batch back.
+  // This read only detects a missing counter; the number itself is assigned inside the batch.
   const counterRows = await db
     .select({ value: counters.value })
     .from(counters)
     .where(eq(counters.name, ORDER_COUNTER))
     .limit(1);
-  const counter = counterRows[0];
-  if (!counter) {
+  if (!counterRows[0]) {
     throw new CheckoutError(
       "ORDER_NOT_CONFIGURED",
       500,
@@ -243,8 +243,6 @@ export async function placeOrder(
     );
   }
 
-  const nextOrderValue = Math.max(counter.value, ORDER_NUMBER_START) + 1;
-  const orderNumber = `KA-${nextOrderValue}`;
   const orderId = newId(now);
   const publicToken = newPublicToken();
 
@@ -262,32 +260,36 @@ export async function placeOrder(
 
   const counterUpdate = db
     .update(counters)
-    .set({ value: sql`${counters.value} + 1` })
+    .set({ value: sql`MAX(${counters.value}, ${ORDER_NUMBER_START}) + 1` })
     .where(eq(counters.name, ORDER_COUNTER));
 
-  const orderInsert = db.insert(orders).values({
-    id: orderId,
-    orderNumber,
-    publicToken,
-    idempotencyKey: input.idempotencyKey,
-    requestHash,
-    status: "pending",
-    customerName: customer.name,
-    customerPhone: customer.phone,
-    customerEmail: customer.email,
-    governorate: customer.governorate,
-    city: customer.city,
-    address: customer.address,
-    notes: customer.notes,
-    internalNote: null,
-    subtotal: totals.subtotal,
-    discountTotal: totals.discountTotal,
-    shippingFee: totals.shippingFee,
-    total: totals.total,
-    couponCode: null,
-    createdAt: now,
-    updatedAt: now,
-  });
+  // Must run after counterUpdate: it reads the value that statement just wrote.
+  const orderInsert = db
+    .insert(orders)
+    .values({
+      id: orderId,
+      orderNumber: sql`'KA-' || (SELECT ${counters.value} FROM ${counters} WHERE ${counters.name} = ${ORDER_COUNTER})`,
+      publicToken,
+      idempotencyKey: input.idempotencyKey,
+      requestHash,
+      status: "pending",
+      customerName: customer.name,
+      customerPhone: customer.phone,
+      customerEmail: customer.email,
+      governorate: customer.governorate,
+      city: customer.city,
+      address: customer.address,
+      notes: customer.notes,
+      internalNote: null,
+      subtotal: totals.subtotal,
+      discountTotal: totals.discountTotal,
+      shippingFee: totals.shippingFee,
+      total: totals.total,
+      couponCode: null,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning({ orderNumber: orders.orderNumber });
 
   const itemRows = pricedLines.map((line) => ({
     id: newId(now),
@@ -306,8 +308,12 @@ export async function placeOrder(
     ...BatchItem<"sqlite">[],
   ];
 
+  let orderNumber: string;
   try {
-    await db.batch(batch);
+    const results = await db.batch(batch);
+    // The order insert follows the stock updates and the counter update.
+    const inserted = results[stockUpdates.length + 1] as { orderNumber: string }[];
+    orderNumber = inserted[0]!.orderNumber;
   } catch (err) {
     const text = errorText(err);
 

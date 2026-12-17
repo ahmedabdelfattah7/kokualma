@@ -129,6 +129,12 @@ Route (app)
 - Checkout prototype: validation, idempotency before side effects, server totals, `expectedTotal` 409 with quote, single `db.batch()` with CHECK-violation stock guard (`ELSE -1`), counter/order/items writes, unique-key re-read. Turnstile, rate limiting, coupons, `email_logs`, cancel/restore and revalidate-on-zero are Phases 3–5.
 - Local OpenNext preview verified: cache fill/hit (same `cachedAt`), checkout 201 + idempotent replay 200, direct DB change hidden until `POST /api/prototype/revalidate` then refreshed cache.
 
+## Fix after Phase 1 review (2026-12-17, branch `fix/concurrent-order-number`)
+
+- Bug (Phase 0 checkout prototype): the order number was read before the batch, so two concurrent orders picked the same `KA-n` and the second failed with `INTERNAL_ERROR` 500.
+- Fix: the counter is incremented and the order number built inside the same `db.batch()` (plan §9).
+- Test added in `tests/db/checkout.test.ts` (failed before the fix). Lint, typecheck, test (65/65), build and `format:check` pass.
+
 ## Blockers (owner preflight — §4, not confirmed)
 
 1. **Cloudflare account + login**: run `pnpm wrangler login` on this build machine (owner action). Needed for staging D1/R2 creation, deploy to `workers.dev`, staging seed/upload and the 50+ request CPU metrics.
