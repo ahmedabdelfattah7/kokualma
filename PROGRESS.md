@@ -281,4 +281,4 @@ Route (app)
 - The backend agent reached its usage limit after email; everything else was done here: SEO files, old-URL redirects, information pages, contact and newsletter, shop search/sort, Cloudflare Access verification, admin dashboard (English/Arabic, charts), backup script and HANDOVER.md.
 - Deviations: admin pages answer strangers with 404 (API answers 403); no drag-to-reorder for images (buttons); images resized in the browser (JPEG where the browser cannot write WebP); announcement bar and branded OG image not built.
 - Local backup and restore rehearsed. Staging backup, deploy, CPU time, real email, Turnstile keys, Access, e2e and Lighthouse are NOT verified.
-- Admin emails are in `.dev.vars` (ADMIN_EMAILS), not in git. Owner asked for passwords: not built (plan §3.2 needs Workers Paid); decision pending.
+- Admin emails are in `.dev.vars` (ADMIN_EMAILS), not in git. Owner decision: sign-in by emailed one-time code (Cloudflare Access), no passwords.
