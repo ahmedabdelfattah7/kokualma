@@ -1,0 +1,10 @@
+node_modules
+.next
+.open-next
+.wrangler
+drizzle/meta
+pnpm-lock.yaml
+cloudflare-env.d.ts
+tests/e2e/.auth
+KUKOALMA_AGENT_PLAN.md
+PROGRESS.md

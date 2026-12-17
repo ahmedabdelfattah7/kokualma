@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# next / opennext build output
+.next/
+.open-next/
+out/
+next-env.d.ts
+
+# cloudflare local state
+.wrangler/
+.dev.vars
+
+# env files (only .dev.vars.example is committed)
+.env
+.env.*
+!.dev.vars.example
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo

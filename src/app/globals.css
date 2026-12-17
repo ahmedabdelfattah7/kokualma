@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+/*
+ * KUKO ALMA design tokens (KUKOALMA_AGENT_PLAN.md §6).
+ * Light, quiet boutique: ivory canvas, espresso ink, gold used sparingly.
+ */
+@theme inline {
+  --color-canvas: #faf7f1;
+  --color-surface: #ffffff;
+  --color-hairline: #e8e0d3;
+  --color-ink: #211913;
+  --color-muted: #6f6457;
+  --color-gold: #a9824f;
+  --color-gold-ink: #7d5f34;
+  --color-deep: #1c1611;
+  --color-ivory: #faf7f1;
+  --color-taupe: #a89c8d;
+
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  [lang="ar"],
+  [dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

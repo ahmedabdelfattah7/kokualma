@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars or real values.
+# All values are empty on purpose.
+
+# local | staging | production (set per environment in wrangler.jsonc; this is a local override)
+APP_ENV=
+
+# Secret token for the Phase 0 prototype revalidation endpoint (POST /api/prototype/revalidate).
+REVALIDATE_TOKEN=
+
+# Phase 4A only: "true" enables the localhost-only admin bypass. Must stay empty in staging/production.
+ADMIN_LOCAL_BYPASS=

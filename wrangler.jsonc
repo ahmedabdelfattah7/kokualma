@@ -1,0 +1,83 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Default (top-level) environment = local development. Never deployed.
+  // Staging is the only remote environment in Phase 0. Production is created in Phase 7 only.
+  "name": "kukoalma",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "observability": {
+    "enabled": true,
+  },
+  "vars": {
+    "APP_ENV": "local",
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "kukoalma",
+    },
+  ],
+  // One D1 database per environment. The OpenNext tag cache shares the app database
+  // (table `revalidations`) so we stay at one D1 database per environment.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kukoalma-local",
+      "database_id": "local",
+      "migrations_dir": "drizzle",
+    },
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "kukoalma-local",
+      "database_id": "local",
+      "migrations_dir": "drizzle",
+    },
+  ],
+  // OpenNext incremental cache (R2). Local dev/preview uses Miniflare's local R2.
+  "r2_buckets": [
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "kukoalma-inc-cache-local",
+    },
+  ],
+  "env": {
+    "staging": {
+      "name": "kukoalma-staging",
+      "vars": {
+        "APP_ENV": "staging",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "kukoalma-staging",
+        },
+      ],
+      // TODO(owner): replace placeholder IDs/names after Cloudflare account, D1 and R2 are ready.
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kukoalma-staging",
+          "database_id": "TODO_OWNER_STAGING_D1_ID",
+          "migrations_dir": "drizzle",
+        },
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_name": "kukoalma-staging",
+          "database_id": "TODO_OWNER_STAGING_D1_ID",
+          "migrations_dir": "drizzle",
+        },
+      ],
+      "r2_buckets": [
+        {
+          "binding": "NEXT_INC_CACHE_R2_BUCKET",
+          "bucket_name": "kukoalma-inc-cache-staging",
+        },
+      ],
+    },
+  },
+}
