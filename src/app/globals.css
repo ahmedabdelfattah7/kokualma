@@ -54,6 +54,37 @@
   }
 }
 
+/* Product card hover: second image cross-fades and the primary image scales gently.
+   Only transform/opacity, hover-capable devices only, disabled for reduced motion. */
+.product-card-primary {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.product-card-secondary {
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) {
+  .product-card:hover .product-card-primary {
+    transform: scale(1.03);
+  }
+
+  .product-card:hover .product-card-secondary {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card-primary,
+  .product-card-secondary {
+    transition: none;
+  }
+
+  .product-card:hover .product-card-primary {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

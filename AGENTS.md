@@ -18,23 +18,23 @@ Node 24 is required for the toolchain (Wrangler's undici dependency fails on Nod
 
 ## Commands
 
-| Command                             | Purpose                                                                                        |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `pnpm dev`                          | Next dev server with local Cloudflare bindings (OpenNext dev init)                             |
-| `pnpm build`                        | `next build`                                                                                   |
-| `pnpm preview`                      | OpenNext build + local Workers runtime (wrangler dev, local D1/R2)                             |
-| `pnpm deploy:staging`               | OpenNext build + deploy to the `staging` Wrangler environment (needs owner Cloudflare account) |
-| `pnpm lint`                         | ESLint                                                                                         |
-| `pnpm typecheck`                    | `tsc --noEmit`                                                                                 |
-| `pnpm test`                         | Vitest (unit + D1 integration tests in workerd)                                                |
-| `pnpm test:e2e`                     | Playwright (`E2E_BASE_URL`, default `http://localhost:3000`)                                   |
-| `pnpm db:generate`                  | Generate a Drizzle SQL migration from `src/db/schema.ts`                                       |
-| `pnpm db:migrate:local`             | Apply migrations to local D1                                                                   |
-| `pnpm db:seed:local`                | Build catalogue seed, apply migrations, seed local D1 (20 products, 27 governorates)           |
-| `pnpm catalogue:build`              | Build `data/catalogue-diff.md` and `data/generated/seed.sql` from the export                   |
-| `pnpm images:build`                 | Convert originals to WebP 400/800/1600 (q80) + manifest in `data/generated/` (dev machine)     |
-| `pnpm images:upload:local`          | Upload generated WebPs to local R2 emulation (bucket `kukoalma-images-local`)                  |
-| `pnpm format` / `pnpm format:check` | Prettier                                                                                       |
+| Command                             | Purpose                                                                                            |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                          | Next dev server with local Cloudflare bindings (OpenNext dev init)                                 |
+| `pnpm build`                        | `next build`                                                                                       |
+| `pnpm preview`                      | OpenNext build + local Workers runtime (wrangler dev, local D1/R2)                                 |
+| `pnpm deploy:staging`               | OpenNext build + deploy to the `staging` Wrangler environment (needs owner Cloudflare account)     |
+| `pnpm lint`                         | ESLint                                                                                             |
+| `pnpm typecheck`                    | `tsc --noEmit`                                                                                     |
+| `pnpm test`                         | Vitest (unit + D1 integration tests in workerd)                                                    |
+| `pnpm test:e2e`                     | Playwright (`E2E_BASE_URL`, default `http://localhost:3000`)                                       |
+| `pnpm db:generate`                  | Generate a Drizzle SQL migration from `src/db/schema.ts`                                           |
+| `pnpm db:migrate:local`             | Apply migrations to local D1                                                                       |
+| `pnpm db:seed:local`                | Build catalogue seed, apply migrations, seed local D1 (20 products, 27 governorates)               |
+| `pnpm catalogue:build`              | Build `data/catalogue-diff.md` and `data/generated/seed.sql` from the export                       |
+| `pnpm images:build`                 | Convert originals to WebP 400/800 + real width (no upscaling, q80) + manifest in `data/generated/` |
+| `pnpm images:upload:local`          | Upload generated WebPs to local R2 emulation (bucket `kukoalma-images-local`)                      |
+| `pnpm format` / `pnpm format:check` | Prettier                                                                                           |
 
 Local D1/R2 state lives in `.wrangler/state`. `.dev.vars` is git-ignored; commit only `.dev.vars.example` with empty values.
 
@@ -63,7 +63,7 @@ tests/               unit + db (workerd) tests; tests/e2e for Playwright
 - Use logical CSS properties for future RTL. Honour `prefers-reduced-motion`.
 - Never use `proxy.ts`/middleware for auth. Admin auth is checked in layout, server code and Hono middleware.
 - No secrets in code, chat, logs, screenshots or reports.
-- Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; R2 keys are `products/<slug>/<slug>-NN-<width>.webp`.
+- Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; R2 keys are `products/<slug>/<slug>-NN-<width>.webp`. Variants never upscale: 400 and 800 px where the original is wider, plus the original's real width as the largest variant (`src/lib/images.ts` is the single source of variant widths).
 - Seed stock is placeholder (0 sold out, 10 otherwise) and all governorate fees are NULL until the owner confirms real values — never present placeholder values as real business data.
 
 ## Rules that always apply (plan §0 and §9)
@@ -91,3 +91,21 @@ tests/               unit + db (workerd) tests; tests/e2e for Playwright
 - Revenue: collected = delivered; pending = confirmed + shipped. Cancelled counts nowhere.
 - Totals: `subtotal = sum(effective price x qty)`; percent discount floored to whole EGP; fixed discount capped at subtotal; free shipping if coupon grants it or `subtotal - discount >= threshold` (single source: settings); `total = subtotal - discount + shipping_fee`. Null-fee governorate cannot be ordered to. Max 20 distinct lines, max 10 per product, merge duplicates first.
 - Phone: accept `01[0125]XXXXXXXX`, `+20`/`0020` forms, spaces and Arabic-Indic digits; store as `+20...`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

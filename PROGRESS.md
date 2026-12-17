@@ -4,7 +4,54 @@ Last updated: 2026-12-17
 
 ## Current phase
 
-**Phase 1 — Catalogue and database: local work complete (gates pass).** Phase 0 staging deploy + CPU metrics remain blocked on owner preflight (see Blockers). Phase 1 staging seed/upload and Phase 0 staging measurements both wait on the owner's Cloudflare account and R2 decision.
+**Phase 2 — Storefront design: in progress, NOT complete, work stopped (2026-12-17).** The owner paused this session's front-end work and handed the front end to another Claude session. Only the first slice was built locally: one product card, the `/product/[slug]` page, page-level caching and the image serving route. No owner screenshot approval, no staging deploy, no Lighthouse run. Phase 0 staging deploy + CPU metrics and Phase 1 staging seed/upload remain blocked on owner preflight (see Blockers).
+
+**Ownership boundary (owner instruction, 2026-12-17):** this session does not touch `src/app/(store)`, `src/components`, `src/app/globals.css`, fonts or animations. When asked, this session works only on database, API, checkout logic, admin and email, on a separate branch or worktree, and does not style storefront pages.
+
+## Phase 2 status (branch `phase-2-storefront-design`, unmerged, local only)
+
+### Finished
+
+- **Image pipeline without upscaling**: `scripts/images/build.ts` now uses `variantWidthsFor()` from `src/lib/images.ts`; standard widths 400 and 800 only when strictly narrower than the original, plus the original's real width as the largest variant. Regenerated `data/generated/images-manifest.json` + WebPs: 40 originals → 117 variants (5,322,874 bytes), no 1600 px upscales. Uploaded 117 variants to local R2 bucket `kukoalma-images-local`; deleted the 40 stale `-1600.webp` objects from local R2.
+- **Image serving route**: `src/app/images/[...key]/route.ts` (`dynamic = "force-dynamic"`) reads the `IMAGES` R2 binding via `getEnv()` and calls `serveImage()` in `src/server/images.ts`. Returns WebP with `Content-Type: image/webp`, `Cache-Control: public, max-age=31536000, immutable`, `ETag`, `X-Content-Type-Options: nosniff`; invalid/missing keys return 404 `no-store`. Local preview verified: `GET /images/products/baron/baron-01-826.webp` → 200 WebP 826x1033; `-1600.webp` and `-999.webp` → 404.
+- **Page-level caching (not only data)**: removed `export const dynamic = "force-dynamic"` from the prototype home page; `/` and `/product/[slug]` now export `revalidate = false` and are prerendered/SSG (build shows `○ /` and 20 `● /product/*` pages). `generateStaticParams()` lists active slugs. `getCachedCatalogue()` (`unstable_cache`, key `storefront-catalogue-v2`, tag `products`, `revalidate: false`) feeds both pages.
+- **Caching verified locally in OpenNext preview**: repeated `GET /` and `GET /product/baron` returned `x-nextjs-cache: HIT` with `Cache-Control: s-maxage=31536000`; `POST /api/prototype/revalidate` with the local token (`revalidateTag("products", { expire: 0 })`) made the next `/` and `/product/baron` requests `MISS` then `HIT`; the home page's `Cached at` timestamp changed from `2026-12-17T18:29:18.338Z` to `2026-12-17T18:33:04.736Z`. OpenNext preview populated 25 build cache entries into local R2 + D1 tag cache.
+- **Design foundation (partial)**: existing tokens in `src/app/globals.css`; added product-card hover CSS (second image cross-fades, primary scales to 1.03, `@media (hover: hover)` only, disabled under `prefers-reduced-motion`); root layout `metadataBase` + default Open Graph locale/site name; store layout with slim ivory header (centred "KUKO ALMA" wordmark, Men/Women/Unisex/Shop All nav, cart count 0) and deep espresso footer.
+- **ProductCard** (`src/components/store/product-card.tsx`): 4:5 image, serif name, muted "Inspired by" (hidden when empty), effective price with struck old price, gold-outline Sale badge, taupe Sold out badge, second image cross-fade on hover-capable devices, always-visible Add to cart button disabled until cart exists (shows "Sold out" when stock ≤ 0).
+- **Product page** (`src/app/(store)/product/[slug]/page.tsx`): breadcrumb, gallery (`ProductGallery` client component with thumbnails), category + "Extrait de Parfum", name, inspired-by (hidden when empty), price/sale badge, stock state, bottle size (hidden while NULL), disabled quantity stepper + Add to cart + Buy now (`PurchasePanel`, "Online ordering opens soon" / sold-out copy), description, fragrance notes, season suitability bars (`SeasonBars`), related products (up to 4 from same category as `ProductCard`s), Product JSON-LD (`buildProductJsonLd`), canonical + Open Graph + Twitter metadata, 404 for unknown/inactive slug. Empty sections are hidden.
+- **Tests**: 12 files / 80 tests pass (16 new). New `tests/unit/images.test.ts`, `tests/unit/storefront.test.ts`, `tests/unit/product-jsonld.test.ts`, `tests/db/storefront.test.ts` (D1 catalogue query with seeded 20 products/40 images, no 1600 widths; image route headers/404s). Updated `tests/helpers` untouched; existing 64 tests still pass.
+- **Gates (2026-12-17, real output)**: `pnpm lint` (no errors/warnings), `pnpm typecheck`, `pnpm test` (12 files, 80 tests passed), `pnpm build` (23 static pages, `/` static, `/product/[slug]` SSG with 20 paths, `/api/*` and `/images/[...key]` dynamic), `pnpm format:check` all pass.
+- **Local screenshots captured (not delivered/approved)**: desktop 1280 and mobile 390 full-page screenshots of `/product/baron` were generated during preview in the session temp dir; the last mobile header alignment fix (`col-start-*` on the header grid) was made after those captures and gates pass, but was not re-captured before work stopped.
+
+### Unfinished
+
+- **Owner approval**: screenshots were not presented for approval; Phase 2 is not complete.
+- **Other storefront pages**: home redesign (still the Phase 0 prototype list, now cached and wrapped in the new header/footer), `/shop`, `/shop/[category]`, `/cart` + drawer, `/about`, `/contact`, `/shipping`, `/returns`, `/privacy`, `/terms`, branded 404, newsletter capture, search/filter/sort, full animations (hero fade/drift, parallax, scroll reveals, cart drawer), sitemap/robots/OG images, favicon.
+- **Cart/checkout UI**: cart count is hard-coded 0; Add to cart / Buy now / quantity controls are visibly disabled until Phase 3.
+- **Footer**: Instagram (`kuko_alma`) and TikTok (`kuko.alma`) links only; Facebook link from the live site is missing (plan §6), policies/contact links point to pages not built yet.
+- **Owner inputs not supplied** (message contained unfilled template placeholders): logo file (using typographic wordmark fallback), featured products (`is_featured` false for all), Bonita "Inspired by" (empty, hidden), bottle size (NULL, hidden), design references.
+- **Staging**: not deployed/built for staging; staging R2 image upload and cache verification not run; Lighthouse targets not measured; `pnpm test:e2e` not run (Playwright browsers not installed; gate starts Phase 3; screenshots used local Chrome channel).
+- **Staging URL/canonical**: `NEXT_PUBLIC_SITE_URL` is unset, so canonical/OG/JSON-LD default to `https://kukoalma.com`; set for staging before deploy.
+- **Build-time prerender caveat**: catalogue pages are prerendered at build time from whatever D1 the build reads (local seeded D1 today); OpenNext preview/deploy populates the R2 cache from those build entries. For staging, build against matching seed or trigger on-demand revalidation after deploy (verify at staging deploy).
+
+### Broken / known interim issues
+
+- Header nav, footer links, product breadcrumb category link and "View all" point to routes not built yet (`/shop`, `/shop/men`, `/shop/women`, `/shop/unisex`, `/cart`, `/contact`, `/shipping`, `/returns`, `/privacy`, `/terms`) and return **404**; Next `<Link>` prefetch of those links also logs 404 console errors on the product page.
+- `/favicon.ico` returns **404** (no icon file yet).
+- No functional failures in lint, typecheck, tests, build, image serving or cache revalidation. Old `-1600.webp` keys no longer exist locally (deleted) and are not referenced by the app.
+
+### Data and image functions used by the pages
+
+- `src/db/index.ts`: `getDb()` (request-scoped Drizzle over `DB`), `getEnv()` (Cloudflare bindings).
+- `src/db/queries/storefront.ts`: `loadCatalogueFromDb(db)` — reads active products joined to active categories + `product_images` in two D1 queries, orders products by `sortOrder`/`name`, images primary-first, parses `season_json`; types `StoreProduct`, `StoreProductImage`.
+- `src/server/storefront.ts`: `getCachedCatalogue()` (`unstable_cache`, tag `products`, no time-based revalidation), `getCatalogue()` (React `cache` request dedupe), `relatedProducts(products, product, limit = 4)`, `CATALOGUE_CACHE_TAG = "products"`.
+- `src/lib/storefront.ts`: `parseSeasonJson()`, `effectivePrice()`, `isSoldOut()`, `sortProductImages()`, `metaDescription()`, `SEASONS`, `SeasonSuitability`.
+- `src/lib/images.ts`: `variantWidthsFor(originalWidth)`, `imageObjectKey(r2KeyBase, width)`, `imageUrl(r2KeyBase, width)`, `fallbackImageWidth(originalWidth)`, `imageSrcSet(r2KeyBase, originalWidth)`, `isImageObjectKey(key)`, `STANDARD_IMAGE_WIDTHS = [400, 800]`, `IMAGE_ROUTE_PREFIX = "/images/"`.
+- `src/server/images.ts`: `serveImage(bucket, key)`, `IMAGE_CACHE_CONTROL`; called by `src/app/images/[...key]/route.ts` with `getEnv().IMAGES`.
+- `src/lib/product-jsonld.ts`: `buildProductJsonLd(input)` (Product + Offer, EGP, effective price, InStock/SoldOut, `<` escaped).
+- `src/lib/site.ts`: `getSiteUrl()` (reads `NEXT_PUBLIC_SITE_URL`, defaults to `https://kukoalma.com`).
+- `src/lib/money.ts`: `formatEGP()` (existing display edge).
+- Components: `src/components/store/product-card.tsx`, `product-gallery.tsx` (client), `purchase-panel.tsx`, `season-bars.tsx`, `site-header.tsx`, `site-footer.tsx`; layouts `src/app/(store)/layout.tsx`, `src/app/layout.tsx`.
 
 ## Done (Phase 1)
 
@@ -12,8 +59,8 @@ Last updated: 2026-12-17
 - `src/lib/catalogue.ts`: shared pure catalogue logic — reviewed plan §5 list (names, slugs, categories, prices, sale prices, sold-out state, reviewed "Inspired by" spellings), export normalization (prices → integer piasters, sale price null when absent), season-suitability parsing to `season_json` (`spring`/`summer`/`autumn`/`winter`), intro-description extraction, deterministic ULID generation, 27-governorate list, placeholder stock (0 sold out, 10 otherwise), seed statement/SQL builder, diff-report builder.
 - `scripts/catalogue/build.ts` (`pnpm catalogue:build`): verifies all 40 original image hashes, writes `data/catalogue-diff.md` and `data/generated/seed.sql`, fails if the export differs from plan §5. Current run: 20 products (Men 11, Women 6, Unisex 3), 40 images, 27 shipping zones, 3 sold out (`cocaya`, `bonbon`, `luliva`), 0 mismatches.
 - `data/catalogue-diff.md`: full per-product comparison vs §5 (all match), table of 14 "Inspired by" differences (live vs reviewed §5, including corrected "Bleu de Chanel Exclusive" / "Invictus"; Bonita missing → `TODO(owner)`), seeded placeholder/TODO list, missing/empty live fields.
-- `scripts/images/build.ts` (`pnpm images:build`): developer-machine pipeline using `sharp@0.35.6`; converts the 40 originals to WebP at 400, 800 and 1600 px wide, quality 80 → 120 files in `data/generated/products/<slug>/<slug>-NN-<width>.webp` (6,556,806 bytes total) plus `data/generated/images-manifest.json` (keys, dimensions, bytes, SHA-256). `data/generated/` is git-ignored.
-- `scripts/images/upload.ts` (`pnpm images:upload:local`): uploads the 120 generated WebPs to local R2 emulation bucket `kukoalma-images-local` with `image/webp` and immutable cache headers; staging upload intentionally refused until owner preflight is done.
+- `scripts/images/build.ts` (`pnpm images:build`): developer-machine pipeline using `sharp@0.35.6`; converts the 40 originals to WebP at 400/800 px and the original's real width (no upscaling; Phase 2 update) at quality 80 → 117 files in `data/generated/products/<slug>/<slug>-NN-<width>.webp` (5,322,874 bytes total) plus `data/generated/images-manifest.json` (keys, dimensions, bytes, SHA-256). `data/generated/` is git-ignored.
+- `scripts/images/upload.ts` (`pnpm images:upload:local`): uploads the 117 generated WebPs to local R2 emulation bucket `kukoalma-images-local` with `image/webp` and immutable cache headers; staging upload intentionally refused until owner preflight is done.
 - `wrangler.jsonc` + `src/types/env.d.ts`: added `IMAGES` R2 binding (local `kukoalma-images-local`; staging `kukoalma-images-staging` placeholder name) separate from the OpenNext incremental cache bucket.
 - `pnpm db:seed:local`: one command from an empty local database (runs `catalogue:build`, applies migrations, applies the generated seed). Verified on a wiped local D1: 20 products, 3 categories, 40 product images, 27 governorates (all fee NULL), 3 sold out / 17 in stock, counter `order_number = 1000`, setting `store_name = "KUKO ALMA"`; prices, sale prices and stock placeholders match the export with 0 mismatches.
 - Tests: 8 files / 64 tests pass (14 new in Phase 1). New `tests/unit/catalogue.test.ts` covers §5 comparison, normalization, reviewed inspired-by values, season parsing, description/notes split, image keys/alt text, 27 governorates, deterministic valid ULIDs, repeatable SQL. New `tests/db/catalogue-seed.test.ts` applies the generated statements to real D1 in workerd and checks all 20 products, 40 images, 27 zones, counter/settings and repeat-run idempotence.
@@ -148,7 +195,8 @@ Route (app)
 
 - **Phase 0 staging deploy + CPU time measurements**: still not done (blocked by preflight 1–2). No staging URL, no ≥50-request Cloudflare metrics for (a)–(c).
 - **Phase 1 staging seed / R2 upload**: not run (blocked by preflight 1–2; staging D1 ID and bucket names are placeholders). Local seed and local image pipeline were verified.
-- **Image serving on the storefront**: Phase 2 (loader/route reading the `IMAGES` binding, srcset, 4:5 cards, hover cross-fade). Phase 1 produced variants + manifest only.
+- **Image serving on the storefront**: local route + components done in Phase 2 (see Phase 2 status); staging serving/caching not verified.
+- **Phase 2 storefront design**: in progress only (product card + product page + caching + image route); other pages, Lighthouse and owner approval remain unfinished (see Phase 2 status).
 - **Staging fake shipping fees**: not seeded yet; all 27 governorates have `fee = NULL` in the Phase 1 seed, so checkout refuses every governorate until fees are set (staging fake fees planned in Phase 3 / staging seed).
 - `pnpm test:e2e`: not run (Playwright browsers not installed; gate starts Phase 3). Smoke spec exists.
 - Checkout prototype still excludes Turnstile, rate limiting, coupons, `email_logs` rows, cancel/restore and revalidate-on-zero (Phases 3–5).
@@ -167,7 +215,7 @@ Route (app)
 - **Description split**: `products.description` = intro paragraph only (whitespace collapsed); notes in `notes_top`/`notes_heart`/`notes_base`; season percentages in `season_json`; raw full text remains in the export JSON. `short_description` is not stored (no schema column).
 - **Placeholder stock**: 0 sold out, 10 otherwise, per plan Phase 1; flagged `TODO(owner)`. `is_featured = false` for all (`TODO(owner)`), `size_ml = NULL` for all (`TODO(owner)`).
 - **Governorates**: 27 English names, seeded alphabetically with `fee = NULL`, `is_active = 1` (plan §8); only `store_name = "KUKO ALMA"` seeded in `settings`.
-- **Images**: all originals converted to WebP at 400/800/1600 px wide, quality 80 (smaller originals upscaled to satisfy the fixed srcset widths); alt text generated as `"<name> extrait de parfum"` per §6 (export alt was empty); DB stores original dimensions and `r2_key_base = products/<slug>/<slug>-NN`. `sharp@0.35.6` is a devDependency used only on the developer machine.
+- **Images**: all originals converted to WebP at 400/800 px and the original's real width (never upscaled; Phase 2 change), quality 80; alt text generated as `"<name> extrait de parfum"` per §6 (export alt was empty); DB stores original dimensions and `r2_key_base = products/<slug>/<slug>-NN`. `src/lib/images.ts` is the single source of variant widths; `sharp@0.35.6` is a devDependency used only on the developer machine.
 - **Generated artefacts**: `data/generated/` git-ignored (seed SQL, WebP variants, manifest); `data/catalogue-diff.md` committed. Node 24 runs the `.ts` scripts natively; `allowImportingTsExtensions` enabled so scripts and app/tests share `src/lib/catalogue.ts`.
 - **Local image upload is sequential**: Wrangler's local R2 state is SQLite-backed; parallel wrangler processes failed with `SQLITE_BUSY`, so `scripts/images/upload.ts` uploads one object at a time.
 - **Seed idempotence**: `pnpm db:seed:local` applies migrations (idempotent) then runs the generated seed, which deletes and re-inserts catalogue/order tables; local/staging only, never production.
@@ -206,5 +254,5 @@ Route (app)
 
 ## Next phase
 
-1. Owner completes preflight 1–2 (Cloudflare login, R2 decision) and 3–5; then finish Phase 0 staging deploy + CPU measurements (≥50 requests) and seed/upload staging for Phase 1.
-2. On owner sign-off of Phase 1: Phase 2 (storefront design: header/footer/home/shop/category/product/cards/animation/SEO, image loader serving WebP variants from the `IMAGES` R2 binding, Lighthouse targets, screenshots for approval).
+1. Owner preflight 1–5 still open; Phase 0 staging deploy + CPU measurements and Phase 1 staging seed/upload remain blocked.
+2. Front end (Phase 2) was handed to another Claude session by the owner on 2026-12-17; this session stopped storefront work. When the owner asks again, this session works only on database/API/checkout/admin/email on a separate branch or worktree.
