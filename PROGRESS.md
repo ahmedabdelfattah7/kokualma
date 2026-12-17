@@ -295,3 +295,9 @@ Route (app)
 - Checked: main pages 200, photos from KV, old-link 308, robots disallow, admin 404 / admin API 403, one fake order KA-1001 (repeat returns the same order; stock 10 -> 9).
 - Worker 1340 KiB gzip. **CPU time 6-118 ms per request (checkout page 104-118 ms, quote API 66 ms), above the free plan's 10 ms limit.** Requests succeeded in testing but may fail under traffic. Needs Workers Paid or optimisation before launch.
 - Not tested: order through the browser form, phone layout on staging, real email, e2e, Lighthouse, backup of staging.
+
+## 2026-12-17: CPU optimisation and phone pass
+
+- Cache interception on, checkout page static with `/api/checkout/options`. Staging CPU medians: pages 4-7 ms (was 6-118). Order API calls remain 11-110 ms, above the free 10 ms limit.
+- Prerendered pages are built from the local database: after every deploy, call `POST /api/prototype/revalidate` with `REVALIDATE_TOKEN`, or visitors see local prices and stock.
+- Touch devices: press animations, 16px form fields. Checked in emulated 375px only, not on a real phone.
