@@ -28,7 +28,8 @@ Revenue counts as collected only when an order is delivered.
    secrets `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `ADMIN_EMAILS`. Without them the dashboard
    stays closed. Each admin signs in with a code sent to their email: there is no password.
 3. **Turnstile:** secrets `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`, and set
-   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` when building. Orders are refused without the first two.
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY` when building. Orders are refused without the secret key, and
+   the checkout page shows no check without the build value.
 4. **Email (Resend):** verify the sending subdomain with the DNS records Resend shows, then set
    `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, `SITE_URL`.
 5. **Real data:** delivery fees, stock, transfer numbers, order email addresses.

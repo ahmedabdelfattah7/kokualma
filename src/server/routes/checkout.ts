@@ -1,3 +1,5 @@
+import { asc, eq } from "drizzle-orm";
+import { shippingZones } from "@/db/schema";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "@/db";
@@ -5,7 +7,7 @@ import { cartQuoteRequestSchema, checkoutRequestSchema } from "@/lib/schemas/che
 import { sendOrderEmails } from "../email";
 import { CheckoutError, placeOrder } from "../services/checkout";
 import { enforceRateLimit, verifyTurnstile } from "../services/protect";
-import { quoteCart } from "../services/quote";
+import { quoteCart, readTransferDestinations } from "../services/quote";
 
 export type AppEnv = { Bindings: CloudflareEnv };
 
@@ -19,6 +21,25 @@ export function createApiRoutes(deps: RouteDeps = {}) {
 
   apiRoutes.get("/health", (c) => {
     return c.json({ ok: true, env: c.env.APP_ENV ?? "unknown" });
+  });
+
+  /** What the checkout page needs; kept out of the page so the page itself stays static. */
+  apiRoutes.get("/checkout/options", async (c) => {
+    const db = createDb(c.env.DB);
+    const zones = await db
+      .select({ governorate: shippingZones.governorate, fee: shippingZones.fee })
+      .from(shippingZones)
+      .where(eq(shippingZones.isActive, true))
+      .orderBy(asc(shippingZones.governorate));
+    const transfers = await readTransferDestinations(db);
+    c.header("Cache-Control", "no-store");
+    return c.json({
+      governorates: zones.map((zone) => ({
+        name: zone.governorate,
+        deliverable: zone.fee != null,
+      })),
+      methods: ["cod", ...Object.keys(transfers)],
+    });
   });
 
   const invalidJson = {

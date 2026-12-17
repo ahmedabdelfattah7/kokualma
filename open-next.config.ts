@@ -16,5 +16,7 @@ import d1NextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/d1-next-t
 export default defineCloudflareConfig({
   incrementalCache: kvIncrementalCache,
   tagCache: d1NextTagCache,
-  enableCacheInterception: false,
+  // Serves prerendered pages straight from the cache without loading the Next server,
+  // which matters under the free plan's CPU limit.
+  enableCacheInterception: true,
 });
