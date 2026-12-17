@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 
-const TARGETS = ".panel, .product-card, .nav-link, main a, main button, header a, footer a";
+/** In order of preference: a link inside a card presses the whole card, not itself. */
+const TARGETS = ["button, .nav-link", ".panel, .product-card", "main a, header a, footer a"];
 /** Keeps a quick tap visible long enough to see. */
 const LINGER_MS = 450;
 
@@ -21,7 +22,8 @@ export function TouchPress() {
     const press = (event: PointerEvent) => {
       if (event.pointerType === "mouse" || !(event.target instanceof Element)) return;
       release(0);
-      pressed = event.target.closest(TARGETS);
+      const target = event.target;
+      pressed = TARGETS.map((selector) => target.closest(selector)).find(Boolean) ?? null;
       pressed?.classList.add("is-pressed");
     };
     const lift = () => release(LINGER_MS);

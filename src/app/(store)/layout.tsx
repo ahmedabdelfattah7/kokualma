@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/store/json-ld";
+import { PageFade } from "@/components/store/page-fade";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { TouchPress } from "@/components/store/touch-press";
@@ -15,7 +16,7 @@ export default function StoreLayout({ children }: Readonly<{ children: React.Rea
       </a>
       <TouchPress />
       <SiteHeader />
-      <div className="flex-1">{children}</div>
+      <PageFade>{children}</PageFade>
       <SiteFooter />
       <JsonLd
         data={{
