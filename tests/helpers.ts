@@ -26,7 +26,7 @@ export function testDb(): Database {
   return createDb(env.DB);
 }
 
-/** Mirrors scripts/seed-local.sql. Obviously fake test data only. */
+/** Obviously fake fixture for checkout/API tests (separate from the real catalogue seed). */
 export async function seedTestData(db: Database): Promise<void> {
   // Storage is isolated per test file, so reset explicitly before each test.
   await db.delete(orderItems);

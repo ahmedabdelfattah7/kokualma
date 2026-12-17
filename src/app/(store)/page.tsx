@@ -71,7 +71,9 @@ export default async function HomePage() {
                   className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
                 >
                   <p className="font-display text-xl">{item.name}</p>
-                  <p className="mt-1 text-sm text-muted">Inspired by {item.inspiredBy}</p>
+                  {item.inspiredBy ? (
+                    <p className="mt-1 text-sm text-muted">Inspired by {item.inspiredBy}</p>
+                  ) : null}
                   <p className="mt-3 flex flex-wrap items-baseline gap-2">
                     <span className="font-medium">{formatEGP(effectivePrice)}</span>
                     {item.salePrice != null ? (

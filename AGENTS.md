@@ -30,7 +30,10 @@ Node 24 is required for the toolchain (Wrangler's undici dependency fails on Nod
 | `pnpm test:e2e`                     | Playwright (`E2E_BASE_URL`, default `http://localhost:3000`)                                   |
 | `pnpm db:generate`                  | Generate a Drizzle SQL migration from `src/db/schema.ts`                                       |
 | `pnpm db:migrate:local`             | Apply migrations to local D1                                                                   |
-| `pnpm db:seed:local`                | Seed local D1 with obviously fake prototype data (Phase 0 only)                                |
+| `pnpm db:seed:local`                | Build catalogue seed, apply migrations, seed local D1 (20 products, 27 governorates)           |
+| `pnpm catalogue:build`              | Build `data/catalogue-diff.md` and `data/generated/seed.sql` from the export                   |
+| `pnpm images:build`                 | Convert originals to WebP 400/800/1600 (q80) + manifest in `data/generated/` (dev machine)     |
+| `pnpm images:upload:local`          | Upload generated WebPs to local R2 emulation (bucket `kukoalma-images-local`)                  |
 | `pnpm format` / `pnpm format:check` | Prettier                                                                                       |
 
 Local D1/R2 state lives in `.wrangler/state`. `.dev.vars` is git-ignored; commit only `.dev.vars.example` with empty values.
@@ -45,8 +48,8 @@ src/server/          routes, services (checkout, orders), auth, email
 src/db/              schema + data-access helpers
 src/lib/             shared Zod schemas, money, phone, ids, totals
 drizzle/             migrations (applied with wrangler d1 migrations apply)
-scripts/             export, images, seed, backup
-data/                catalogue export (no customer data)
+scripts/             export (owner's provenance script), catalogue build, images pipeline
+data/                catalogue export (no customer data), originals, generated diff/seed/images
 tests/               unit + db (workerd) tests; tests/e2e for Playwright
 ```
 
@@ -60,6 +63,8 @@ tests/               unit + db (workerd) tests; tests/e2e for Playwright
 - Use logical CSS properties for future RTL. Honour `prefers-reduced-motion`.
 - Never use `proxy.ts`/middleware for auth. Admin auth is checked in layout, server code and Hono middleware.
 - No secrets in code, chat, logs, screenshots or reports.
+- Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; R2 keys are `products/<slug>/<slug>-NN-<width>.webp`.
+- Seed stock is placeholder (0 sold out, 10 otherwise) and all governorate fees are NULL until the owner confirms real values — never present placeholder values as real business data.
 
 ## Rules that always apply (plan §0 and §9)
 

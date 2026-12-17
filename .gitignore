@@ -26,3 +26,6 @@ blob-report/
 .DS_Store
 *.log
 *.tsbuildinfo
+
+# generated from data/catalogue-export.json (regenerate with pnpm catalogue:build / images:build)
+data/generated/

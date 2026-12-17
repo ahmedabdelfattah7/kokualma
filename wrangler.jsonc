@@ -38,11 +38,16 @@
       "migrations_dir": "drizzle",
     },
   ],
-  // OpenNext incremental cache (R2). Local dev/preview uses Miniflare's local R2.
+  // OpenNext incremental cache + product images. Local dev/preview uses Miniflare's local R2.
+  // TODO(owner): create the staging buckets once R2 activation is confirmed; names are placeholders.
   "r2_buckets": [
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "kukoalma-inc-cache-local",
+    },
+    {
+      "binding": "IMAGES",
+      "bucket_name": "kukoalma-images-local",
     },
   ],
   "env": {
@@ -76,6 +81,10 @@
         {
           "binding": "NEXT_INC_CACHE_R2_BUCKET",
           "bucket_name": "kukoalma-inc-cache-staging",
+        },
+        {
+          "binding": "IMAGES",
+          "bucket_name": "kukoalma-images-staging",
         },
       ],
     },
