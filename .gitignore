@@ -29,3 +29,6 @@ blob-report/
 
 # generated from data/catalogue-export.json (regenerate with pnpm catalogue:build / images:build)
 data/generated/
+
+# Database exports contain customer data.
+backups/

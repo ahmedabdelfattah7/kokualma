@@ -275,3 +275,10 @@ Route (app)
 - Not done: `pnpm test:e2e` (Playwright browsers not installed), staging run and CPU measurement, cart drawer, email after order (hook in the email module at merge), Turnstile widget never exercised with keys, rate-limit binding availability on the free plan unverified.
 - TODO(owner): Vodafone Cash number, InstaPay address, shipping fee per governorate, real stock, coupon terms (WELCOME15), Turnstile keys.
 - Note for admin work: show `payment_method` on orders and let settings edit the two transfer values.
+
+## Remaining phases taken over by the storefront session (2026-12-17)
+
+- The backend agent reached its usage limit after email; everything else was done here: SEO files, old-URL redirects, information pages, contact and newsletter, shop search/sort, Cloudflare Access verification, admin dashboard (English/Arabic, charts), backup script and HANDOVER.md.
+- Deviations: admin pages answer strangers with 404 (API answers 403); no drag-to-reorder for images (buttons); images resized in the browser (JPEG where the browser cannot write WebP); announcement bar and branded OG image not built.
+- Local backup and restore rehearsed. Staging backup, deploy, CPU time, real email, Turnstile keys, Access, e2e and Lighthouse are NOT verified.
+- Admin emails are in `.dev.vars` (ADMIN_EMAILS), not in git. Owner asked for passwords: not built (plan §3.2 needs Workers Paid); decision pending.

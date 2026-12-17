@@ -23,6 +23,7 @@
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed:local": "node scripts/catalogue/build.ts && wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=data/generated/seed.sql",
     "db:fake-checkout:local": "wrangler d1 execute DB --local --file=scripts/dev/fake-checkout-data.sql",
+    "db:backup": "sh scripts/backup.sh",
     "catalogue:build": "node scripts/catalogue/build.ts",
     "images:build": "node scripts/images/build.ts",
     "images:upload:local": "node scripts/images/upload.ts --local"

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { and, desc, eq, gte, inArray, lt, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
+import { BarList, ColumnChart } from "@/components/admin/charts";
 import { OrderTable } from "@/components/admin/order-table";
 import { card } from "@/components/admin/ui";
-import { emailLogs, orders, products } from "@/db/schema";
+import { emailLogs, orderItems, orders, ORDER_STATUSES, products } from "@/db/schema";
+import { dailyTotals } from "@/lib/daily";
 import { formatEGP } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/page";
 
@@ -42,6 +44,26 @@ export default async function OverviewPage() {
       ),
     )
     .limit(1);
+
+  const recent = await db
+    .select({ createdAt: orders.createdAt, total: orders.total })
+    .from(orders)
+    .where(and(gte(orders.createdAt, now - 15 * 86_400_000), ne(orders.status, "cancelled")));
+  const days = dailyTotals(recent, now);
+  const dayPoint = (day: string) => ({ key: day, label: `${day.slice(8)}/${day.slice(5, 7)}` });
+  const byStatus = await db
+    .select({ status: orders.status, count: sql<number>`COUNT(*)` })
+    .from(orders)
+    .groupBy(orders.status);
+  const sold = sql<number>`SUM(${orderItems.quantity})`;
+  const best = await db
+    .select({ name: orderItems.productNameSnapshot, units: sold })
+    .from(orderItems)
+    .innerJoin(orders, eq(orderItems.orderId, orders.id))
+    .where(ne(orders.status, "cancelled"))
+    .groupBy(orderItems.productNameSnapshot)
+    .orderBy(desc(sold))
+    .limit(5);
 
   const stats = [
     [t("Orders today"), week.filter((o) => cairoDay.format(o.createdAt) === today).length],
@@ -83,6 +105,38 @@ export default async function OverviewPage() {
           </ul>
         </section>
       ) : null}
+      <div className="grid gap-3 md:grid-cols-2">
+        <ColumnChart
+          title={t("Orders per day, last 14 days")}
+          points={days.map((d) => ({ ...dayPoint(d.day), value: d.count, text: String(d.count) }))}
+        />
+        <ColumnChart
+          title={t("Order value per day, last 14 days")}
+          points={days.map((d) => ({
+            ...dayPoint(d.day),
+            value: d.total,
+            text: formatEGP(d.total),
+          }))}
+        />
+        <BarList
+          title={t("Orders by status")}
+          empty={t("Nothing here yet.")}
+          points={ORDER_STATUSES.map((status) => {
+            const count = byStatus.find((row) => row.status === status)?.count ?? 0;
+            return { key: status, label: t(status), value: count, text: String(count) };
+          })}
+        />
+        <BarList
+          title={t("Best sellers (units)")}
+          empty={t("Nothing here yet.")}
+          points={best.map((row) => ({
+            key: row.name,
+            label: row.name,
+            value: row.units,
+            text: String(row.units),
+          }))}
+        />
+      </div>
       <h2 className="text-lg">{t("Latest orders")}</h2>
       <OrderTable rows={latest} t={t} lang={lang} />
     </>
