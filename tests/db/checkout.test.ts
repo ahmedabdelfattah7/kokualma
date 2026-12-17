@@ -193,6 +193,24 @@ describe("placeOrder", () => {
     expect(await orderCount()).toBe(1);
   });
 
+  it("gives two concurrent orders distinct numbers when stock is sufficient", async () => {
+    const [a, b] = ["concurrent-number-aaaa-0001", "concurrent-number-bbbb-0002"].map((key) =>
+      makeCheckoutInput({
+        idempotencyKey: key,
+        items: [{ productId: IDS.primal, quantity: 1 }],
+        expectedTotal: 65000,
+      }),
+    );
+
+    const results = await Promise.all([placeOrder(db, a!), placeOrder(db, b!)]);
+
+    expect(results.map((r) => r.orderNumber).sort()).toEqual(["KA-1001", "KA-1002"]);
+    const stored = await db.select({ orderNumber: orders.orderNumber }).from(orders);
+    expect(stored.map((o) => o.orderNumber).sort()).toEqual(["KA-1001", "KA-1002"]);
+    expect(await stockOf(IDS.primal)).toBe(3);
+    expect(await counterValue()).toBe(1002);
+  });
+
   it("applies free shipping at the settings threshold", async () => {
     const result = await placeOrder(
       db,
