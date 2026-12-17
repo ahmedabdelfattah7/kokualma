@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Brand } from "@/components/store/brand";
 
 const NAV_LINKS = [
   { href: "/shop/men", label: "Men" },
@@ -14,7 +15,11 @@ function PrimaryNav({ className = "" }: { className?: string }) {
       className={`flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.7rem] font-semibold tracking-[0.2em] text-ink uppercase ${className}`}
     >
       {NAV_LINKS.map((link) => (
-        <Link key={link.href} href={link.href} className="transition-colors hover:text-gold-ink">
+        <Link
+          key={link.href}
+          href={link.href}
+          className="nav-link transition-colors hover:text-gold-ink"
+        >
           {link.label}
         </Link>
       ))}
@@ -32,9 +37,9 @@ export function SiteHeader() {
           </div>
           <Link
             href="/"
-            className="col-start-2 justify-self-center font-display text-[1.05rem] leading-none tracking-[0.18em] whitespace-nowrap text-ink sm:text-[1.55rem] sm:tracking-[0.24em] lg:text-[1.7rem]"
+            className="col-start-2 justify-self-center font-display text-[0.95rem] leading-none tracking-[0.14em] whitespace-nowrap text-ink sm:text-[1.55rem] sm:tracking-[0.24em] lg:text-[1.7rem]"
           >
-            KUKO ALMA
+            <Brand />
           </Link>
           <div className="col-start-3 justify-self-end">
             <Link

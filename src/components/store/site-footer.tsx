@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Brand } from "@/components/store/brand";
 
 function FooterColumn({
   title,
@@ -31,7 +32,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 sm:py-16">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <p className="font-display text-2xl leading-none tracking-[0.22em]">KUKO ALMA</p>
+            <p className="font-display text-2xl leading-none tracking-[0.18em]">
+              <Brand />
+            </p>
             <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/70">
               Luxury extrait de parfum, where artistry meets intensity in every drop.
             </p>

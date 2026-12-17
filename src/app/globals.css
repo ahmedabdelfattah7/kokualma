@@ -13,6 +13,7 @@
   --color-gold: #a9824f;
   --color-gold-ink: #7d5f34;
   --color-deep: #1c1611;
+  --color-night: #0b0a09;
   --color-ivory: #faf7f1;
   --color-taupe: #a89c8d;
 
@@ -28,6 +29,11 @@
   }
 
   body {
+    /* `@theme inline` does not emit these, and next/font defines its variables on body. */
+    --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+    --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+    --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -52,6 +58,68 @@
   [dir="rtl"] {
     font-family: var(--font-arabic);
   }
+}
+
+/* Home category panels. */
+.panel-photo {
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.panel-shade {
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .panel:hover .panel-photo {
+    transform: scale(1.03);
+  }
+
+  .panel:hover .panel-shade {
+    opacity: 0;
+  }
+}
+
+/* Motion (plan §6): transform/opacity only, and only when the user allows it.
+   Without animation support everything is simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  height: 1px;
+  background: var(--color-gold);
+  transform: scaleX(0);
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
 }
 
 /* Product card hover: second image cross-fades and the primary image scales gently.

@@ -256,3 +256,12 @@ Route (app)
 
 1. Owner preflight 1–5 still open; Phase 0 staging deploy + CPU measurements and Phase 1 staging seed/upload remain blocked.
 2. Front end (Phase 2) was handed to another Claude session by the owner on 2026-12-17; this session stopped storefront work. When the owner asks again, this session works only on database/API/checkout/admin/email on a separate branch or worktree.
+
+## Home page design (2026-12-17, this session owns the storefront design)
+
+- Owner decisions: mix of dark and ivory (replaces the light-only direction of plan §6); home follows the current kukoalma.com layout; owner supplied the logo.
+- Done: transparent logo (`public/brand/logo.png`) in header/footer and `src/app/icon.png`; home with Men/Unisex/Women photo panels, Signature Deals banner and 4 featured products (BonBon, Primal, Sky, Vim until admin flags exist); `/shop` and `/shop/[category]`. Lint, typecheck, test (80/80), build and format:check pass; 360 px header checked.
+- `public/home/*.webp`: owner-supplied ChatGPT images (men, unisex, women, Primal bottle), 600 and 1024 px. They replace the earlier photos, including the one with another brand's bottle.
+- "Limited time" deals copy is taken from the current site. TODO(owner): confirm, and WhatsApp number for the floating button.
+- Not done: filter/sort/search, cart, static pages, Lighthouse, e2e.
+- Category pages have silent looping video heroes (`public/video/`, 720p, poster, pause button, no autoplay with reduced motion), from owner-supplied files. TODO(owner): confirm the footage is licensed for commercial web use.
