@@ -4,17 +4,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { normalizeCatalogue, type RawCatalogueExport } from "../../src/lib/catalogue.ts";
+import { variantWidthsFor } from "../../src/lib/images.ts";
 
 /**
- * Phase 1 image pipeline (developer machine only; sharp does not run in Workers).
- * Converts each original image in data/images into WebP at 400, 800 and 1600 px wide,
- * quality 80, writing:
+ * Phase 1/2 image pipeline (developer machine only; sharp does not run in Workers).
+ * Converts each original image in data/images into WebP variants without upscaling:
+ * 400 and 800 px wide where the original is wider, plus the original's real width as
+ * the largest variant. Quality 80, written to:
  *   data/generated/products/<slug>/<slug>-NN-<width>.webp
  * and a manifest at data/generated/images-manifest.json for upload/verification.
  * R2 keys are `products/<slug>/<slug>-NN-<width>.webp`.
  */
 
-const WIDTHS = [400, 800, 1600] as const;
 const WEBP_QUALITY = 80;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -73,11 +74,12 @@ for (const product of catalogue.products) {
       throw new Error(`Original image SHA-256 mismatch: data/${rawImage.file}`);
     }
 
+    const widths = variantWidthsFor(rawImage.width);
     const variants: ManifestVariant[] = [];
-    for (const width of WIDTHS) {
+    for (const width of widths) {
       const { data: buffer, info } = await sharp(originalBytes)
         .rotate()
-        .resize({ width })
+        .resize({ width, withoutEnlargement: true })
         .webp({ quality: WEBP_QUALITY })
         .toBuffer({ resolveWithObject: true });
 
@@ -130,7 +132,8 @@ writeFileSync(
     {
       pipeline: {
         source: "data/catalogue-export.json",
-        widths: WIDTHS,
+        standardWidths: [400, 800],
+        largestWidth: "original width (never upscaled)",
         format: "webp",
         quality: WEBP_QUALITY,
         r2KeyPattern: "products/<slug>/<slug>-NN-<width>.webp",

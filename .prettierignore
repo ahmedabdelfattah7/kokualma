@@ -13,3 +13,5 @@ data/catalogue-export.json
 data/catalogue-export.csv
 data/catalogue-diff.md
 scripts/export/export_kukoalma.py
+
+backups/

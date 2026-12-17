@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PAYMENT_METHODS } from "@/lib/payment";
 
 export const MAX_DISTINCT_LINES = 20;
 export const MAX_QTY_PER_PRODUCT = 10;
@@ -37,8 +38,22 @@ export const checkoutRequestSchema = z.object({
     .max(40)
     .optional()
     .transform((v) => (v ? v.toUpperCase() : undefined)),
+  paymentMethod: z.enum(PAYMENT_METHODS).default("cod"),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
+export const cartQuoteRequestSchema = z.object({
+  items: z.array(checkoutItemSchema).min(1).max(MAX_DISTINCT_LINES),
+  governorate: z.string().trim().max(80).optional(),
+  couponCode: z
+    .string()
+    .trim()
+    .max(40)
+    .optional()
+    .transform((v) => (v ? v.toUpperCase() : undefined)),
+});
+
+export type CartQuoteRequest = z.infer<typeof cartQuoteRequestSchema>;
 export type CheckoutRequest = z.infer<typeof checkoutRequestSchema>;
 export type CheckoutItemInput = z.infer<typeof checkoutItemSchema>;
 

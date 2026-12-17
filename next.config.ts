@@ -1,14 +1,22 @@
 import type { NextConfig } from "next";
+import { OLD_URL_REDIRECTS } from "./src/lib/redirects";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Set at build time for staging (see the deploy:staging script); production must not have it.
+  ...(process.env.SITE_NOINDEX === "true"
+    ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+    : []),
 ];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return OLD_URL_REDIRECTS;
+  },
   async headers() {
     return [
       {

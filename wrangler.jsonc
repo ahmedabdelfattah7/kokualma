@@ -50,9 +50,24 @@
       "bucket_name": "kukoalma-images-local",
     },
   ],
+  // Limits order attempts per IP. [verify] free-plan availability on first staging deploy.
+  "ratelimits": [
+    {
+      "name": "CHECKOUT_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 },
+    },
+  ],
   "env": {
     "staging": {
       "name": "kukoalma-staging",
+      "ratelimits": [
+        {
+          "name": "CHECKOUT_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 10, "period": 60 },
+        },
+      ],
       "vars": {
         "APP_ENV": "staging",
       },

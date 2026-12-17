@@ -1,0 +1,56 @@
+"use client";
+
+import { useState } from "react";
+import { ProductCard } from "@/components/store/product-card";
+import type { StoreProduct } from "@/db/queries/storefront";
+import { searchAndSort, type ShopSort } from "@/lib/shop";
+
+const field = "rounded-full border border-hairline bg-surface px-4 py-2 text-sm";
+
+export function ShopGrid({ products }: { products: StoreProduct[] }) {
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<ShopSort>("featured");
+  const shown = searchAndSort(products, query, sort);
+
+  return (
+    <>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        <label>
+          <span className="sr-only">Search by name or inspiration</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            maxLength={60}
+            placeholder="Search name or inspiration"
+            className={`${field} w-64`}
+          />
+        </label>
+        <label>
+          <span className="sr-only">Sort by</span>
+          <select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as ShopSort)}
+            className={field}
+          >
+            <option value="featured">Featured</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="name">Name</option>
+          </select>
+        </label>
+      </div>
+      {shown.length === 0 ? (
+        <p className="mt-10 text-center text-muted">No fragrance matches your search.</p>
+      ) : (
+        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
+          {shown.map((product, index) => (
+            <li key={product.id}>
+              <ProductCard product={product} headingLevel="h2" priority={index < 2} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
