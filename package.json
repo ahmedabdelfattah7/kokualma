@@ -26,7 +26,8 @@
     "db:backup": "sh scripts/backup.sh",
     "catalogue:build": "node scripts/catalogue/build.ts",
     "images:build": "node scripts/images/build.ts",
-    "images:upload:local": "node scripts/images/upload.ts --local"
+    "images:upload:local": "node scripts/images/upload.ts --local",
+    "images:upload:staging": "node scripts/images/upload.ts --staging"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.21.1",

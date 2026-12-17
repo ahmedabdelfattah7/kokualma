@@ -4,12 +4,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Uploads generated WebP variants to the local R2 emulation (bucket kukoalma-images-local).
- * Staging/production uploads are intentionally not supported yet: they need the owner's
- * Cloudflare account and R2 activation (plan §4 preflight).
+ * Uploads generated WebP variants to R2: `--local` for the emulation on this computer,
+ * `--staging` for the staging bucket (needs `wrangler login`).
  */
 
-const LOCAL_BUCKET = "kukoalma-images-local";
 const CACHE_CONTROL = "public, max-age=31536000, immutable";
 
 interface ManifestVariant {
@@ -25,11 +23,15 @@ interface Manifest {
   images: ManifestImage[];
 }
 
-const args = new Set(process.argv.slice(2));
-if (!args.has("--local")) {
-  console.error(
-    "Only --local upload is supported in Phase 1. Staging R2 upload is blocked on owner preflight (Cloudflare account + R2 activation).",
-  );
+const TARGETS = {
+  "--local": { bucket: "kukoalma-images-local", flag: "--local" },
+  "--staging": { bucket: "kukoalma-images-staging", flag: "--remote" },
+} as const;
+
+const args = process.argv.slice(2);
+const target = args.length === 1 ? TARGETS[args[0] as keyof typeof TARGETS] : undefined;
+if (!target) {
+  console.error("Usage: upload.ts --local | --staging");
   process.exit(1);
 }
 
@@ -40,6 +42,7 @@ const manifest = JSON.parse(
 const variants = manifest.images.flatMap((image) => image.variants);
 
 function putObject(variant: ManifestVariant): Promise<void> {
+  const { bucket, flag } = target!;
   return new Promise((resolve, reject) => {
     const child = spawn(
       "pnpm",
@@ -49,9 +52,9 @@ function putObject(variant: ManifestVariant): Promise<void> {
         "r2",
         "object",
         "put",
-        `${LOCAL_BUCKET}/${variant.key}`,
+        `${bucket}/${variant.key}`,
         `--file=${variant.file}`,
-        "--local",
+        flag,
         "--content-type=image/webp",
         `--cache-control=${CACHE_CONTROL}`,
       ],
@@ -80,7 +83,7 @@ for (const [index, variant] of variants.entries()) {
 }
 console.log(
   JSON.stringify(
-    { bucket: LOCAL_BUCKET, uploaded: variants.length, objects: variants.length },
+    { bucket: target.bucket, uploaded: variants.length, objects: variants.length },
     null,
     2,
   ),
