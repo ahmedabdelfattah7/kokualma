@@ -26,3 +26,8 @@ RESEND_API_KEY=
 EMAIL_STAGING_ALLOWLIST=
 # Public origin used in email links (e.g. the staging workers.dev URL)
 SITE_URL=
+
+# Build-time: same Turnstile site key, used by the newsletter and contact forms.
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+# Build-time: "true" blocks search engines (staging only).
+SITE_NOINDEX=

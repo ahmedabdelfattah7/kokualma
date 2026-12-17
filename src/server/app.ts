@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { createApiRoutes, type AppEnv } from "./routes/checkout";
+import { formRoutes } from "./routes/forms";
 
 export interface AppDeps {
   /** Provided by the Next route handler; kept injectable so tests never import next/cache. */
@@ -21,6 +22,7 @@ export function createApp(deps: AppDeps = {}) {
   const app = new Hono<AppEnv>();
 
   app.route("/api", createApiRoutes(deps));
+  app.route("/api", formRoutes);
 
   // Phase 0 prototype endpoint to prove on-demand revalidation (KUKOALMA_AGENT_PLAN.md §14 (d)).
   // Replaced by authenticated admin revalidation in Phase 4A.

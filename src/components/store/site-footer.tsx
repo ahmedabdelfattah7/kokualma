@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/store/brand";
+import { NewsletterForm } from "@/components/store/newsletter-form";
 
 function FooterColumn({
   title,
@@ -49,6 +50,8 @@ export function SiteFooter() {
               { href: "/shop/men", label: "Men" },
               { href: "/shop/women", label: "Women" },
               { href: "/shop/unisex", label: "Unisex" },
+              { href: "/about", label: "About" },
+              { href: "/faq", label: "Questions" },
             ]}
           />
           <FooterColumn
@@ -88,6 +91,9 @@ export function SiteFooter() {
               </li>
             </ul>
           </div>
+        </div>
+        <div className="mt-12 border-t border-ivory/15 pt-8">
+          <NewsletterForm />
         </div>
         <div className="mt-12 flex flex-col gap-2 border-t border-ivory/15 pt-6 text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} KUKO ALMA. All rights reserved.</p>

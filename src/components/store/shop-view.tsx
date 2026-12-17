@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProductCard } from "@/components/store/product-card";
+import { ShopGrid } from "@/components/store/shop-grid";
 import { VideoHero, type HeroVideo } from "@/components/store/video-hero";
 import type { StoreProduct } from "@/db/queries/storefront";
 
@@ -9,7 +9,7 @@ export const SHOP_CATEGORIES = [
   { slug: "unisex", label: "Unisex" },
 ];
 
-/** Shared grid for /shop and /shop/[category]. Filtering, sorting and search are not built yet. */
+/** Shared grid for /shop and /shop/[category]. Search and sort run in the browser. */
 export function ShopView({
   title,
   active,
@@ -47,13 +47,7 @@ export function ShopView({
             </Link>
           ))}
         </nav>
-        <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
-          {products.map((product, index) => (
-            <li key={product.id}>
-              <ProductCard product={product} headingLevel="h2" priority={index < 2} />
-            </li>
-          ))}
-        </ul>
+        <ShopGrid products={products} />
       </div>
     </main>
   );
