@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/store/json-ld";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
+import { TouchPress } from "@/components/store/touch-press";
 import { getSiteUrl } from "@/lib/site";
 
 export default function StoreLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -12,6 +13,7 @@ export default function StoreLayout({ children }: Readonly<{ children: React.Rea
       >
         Skip to content
       </a>
+      <TouchPress />
       <SiteHeader />
       <div className="flex-1">{children}</div>
       <SiteFooter />

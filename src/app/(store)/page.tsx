@@ -55,7 +55,7 @@ export default async function HomePage() {
                 />
                 <span className="panel-shade absolute inset-0 bg-night/25" />
                 <span className="absolute inset-x-0 bottom-8 flex justify-center md:bottom-14">
-                  <span className="rounded-md border border-ivory/80 bg-night/40 px-8 py-3.5 text-xs font-bold tracking-[0.22em] text-ivory uppercase transition-colors duration-200 group-hover:bg-ivory group-hover:text-ink group-focus-visible:bg-ivory group-focus-visible:text-ink">
+                  <span className="rounded-md border border-ivory/80 bg-night/40 px-8 py-3.5 text-xs font-bold tracking-[0.22em] text-ivory uppercase transition-colors duration-200 group-[.is-pressed]:bg-ivory group-[.is-pressed]:text-ink group-hover:bg-ivory group-hover:text-ink group-focus-visible:bg-ivory group-focus-visible:text-ink">
                     {panel.label}
                   </span>
                 </span>
