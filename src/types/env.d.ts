@@ -10,6 +10,11 @@ declare global {
     APP_ENV?: string;
     REVALIDATE_TOKEN?: string;
     ADMIN_LOCAL_BYPASS?: string;
+    /** Cloudflare Access, e.g. myteam.cloudflareaccess.com and the application AUD tag. */
+    ACCESS_TEAM_DOMAIN?: string;
+    ACCESS_AUD?: string;
+    /** Comma-separated admin emails. Kept out of git. */
+    ADMIN_EMAILS?: string;
     TURNSTILE_SITE_KEY?: string;
     TURNSTILE_SECRET_KEY?: string;
     CHECKOUT_RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };

@@ -163,3 +163,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Dashboard in Arabic: Arabic face, and no letter spacing (it breaks joined letters). */
+.admin-ar,
+.admin-ar h1,
+.admin-ar h2,
+.admin-ar h3 {
+  font-family: var(--font-arabic);
+  letter-spacing: normal;
+}

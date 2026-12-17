@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { createAdminRoutes } from "./routes/admin";
 import { createApiRoutes, type AppEnv } from "./routes/checkout";
 import { formRoutes } from "./routes/forms";
 
@@ -23,6 +24,7 @@ export function createApp(deps: AppDeps = {}) {
 
   app.route("/api", createApiRoutes(deps));
   app.route("/api", formRoutes);
+  app.route("/api/admin", createAdminRoutes(deps));
 
   // Phase 0 prototype endpoint to prove on-demand revalidation (KUKOALMA_AGENT_PLAN.md §14 (d)).
   // Replaced by authenticated admin revalidation in Phase 4A.

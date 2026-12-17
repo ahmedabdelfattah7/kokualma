@@ -31,3 +31,9 @@ SITE_URL=
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 # Build-time: "true" blocks search engines (staging only).
 SITE_NOINDEX=
+
+# Cloudflare Access for /admin (staging/production). Without them admin is closed.
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+# Comma-separated list of people allowed into /admin.
+ADMIN_EMAILS=

@@ -1,0 +1,33 @@
+/** Delivery price areas (owner decision: price by area). */
+export const AREAS = {
+  cairo: ["Cairo", "Giza"],
+  delta: [
+    "Alexandria",
+    "Qalyubia",
+    "Dakahlia",
+    "Sharqia",
+    "Gharbia",
+    "Monufia",
+    "Beheira",
+    "Kafr El Sheikh",
+    "Damietta",
+    "Port Said",
+    "Ismailia",
+    "Suez",
+  ],
+  upper: [
+    "Fayoum",
+    "Beni Suef",
+    "Minya",
+    "Asyut",
+    "Sohag",
+    "Qena",
+    "Luxor",
+    "Aswan",
+    "Red Sea",
+    "New Valley",
+    "Matrouh",
+    "North Sinai",
+    "South Sinai",
+  ],
+} as const;
