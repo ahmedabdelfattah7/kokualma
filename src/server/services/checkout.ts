@@ -1,11 +1,18 @@
-import { eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { Database } from "@/db";
-import { counters, orderItems, orders, products, settings, shippingZones } from "@/db/schema";
+import { coupons, counters, orderItems, orders, products, shippingZones } from "@/db/schema";
 import { newId, newPublicToken, sha256Hex } from "@/lib/ids";
 import { normalizeEgyptianPhone } from "@/lib/phone";
 import { mergeCheckoutItems, type CheckoutRequest } from "@/lib/schemas/checkout";
 import { computeTotals } from "@/lib/totals";
+import {
+  findCoupon,
+  readFreeShippingThreshold,
+  readTransferDestinations,
+  toCouponRule,
+  type CouponRow,
+} from "./quote";
 
 export const ORDER_COUNTER = "order_number";
 export const ORDER_NUMBER_START = 1000;
@@ -18,10 +25,14 @@ export type CheckoutErrorCode =
   | "PRICE_CHANGED"
   | "IDEMPOTENCY_CONFLICT"
   | "OUT_OF_STOCK"
+  | "COUPON_UNAVAILABLE"
+  | "PAYMENT_UNAVAILABLE"
+  | "VERIFICATION_FAILED"
+  | "RATE_LIMITED"
   | "ORDER_NOT_CONFIGURED"
   | "INTERNAL_ERROR";
 
-export type CheckoutErrorStatus = 400 | 403 | 409 | 422 | 429 | 500;
+export type CheckoutErrorStatus = 400 | 403 | 409 | 422 | 429 | 500 | 503;
 
 export class CheckoutError extends Error {
   readonly code: CheckoutErrorCode;
@@ -47,6 +58,8 @@ export interface CheckoutResult {
   publicToken: string;
   total: number;
   replayed: boolean;
+  /** True when this order took the last unit of something, so cached pages are stale. */
+  soldOutSomething?: boolean;
 }
 
 interface ExistingOrder {
@@ -104,21 +117,15 @@ function replay(existing: ExistingOrder, requestHash: string): CheckoutResult {
   };
 }
 
-function parseThreshold(raw: string | undefined): number | null {
-  if (raw == null || raw.trim() === "") return null;
-  const value = Number(raw);
-  return Number.isInteger(value) && value >= 0 ? value : null;
-}
-
 /**
- * Phase 0 prototype of the checkout write path (KUKOALMA_AGENT_PLAN.md §9).
- * Not yet included (later phases): Turnstile, rate limiting, coupons, email_logs rows,
- * and revalidating the catalogue when stock reaches 0. The server computes every amount.
+ * Checkout write path (KUKOALMA_AGENT_PLAN.md §9). The server computes every amount.
+ * `verifyHuman` runs after the idempotency lookup because Turnstile tokens are single-use.
  */
 export async function placeOrder(
   db: Database,
   input: CheckoutRequest,
   now: number = Date.now(),
+  verifyHuman?: () => Promise<void>,
 ): Promise<CheckoutResult> {
   const mergedResult = mergeCheckoutItems(input.items);
   if (!mergedResult.ok) {
@@ -150,6 +157,7 @@ export async function placeOrder(
       items: merged.map((item) => [item.productId, item.quantity]),
       customer,
       couponCode: input.couponCode ?? null,
+      paymentMethod: input.paymentMethod,
       expectedTotal: input.expectedTotal,
     }),
   );
@@ -157,6 +165,18 @@ export async function placeOrder(
   // 1. Idempotency lookup happens before any side effect (and before Turnstile in Phase 3).
   const existing = await findOrderByIdempotencyKey(db, input.idempotencyKey);
   if (existing) return replay(existing, requestHash);
+  await verifyHuman?.();
+
+  if (input.paymentMethod !== "cod") {
+    const destinations = await readTransferDestinations(db);
+    if (!destinations[input.paymentMethod]) {
+      throw new CheckoutError(
+        "PAYMENT_UNAVAILABLE",
+        422,
+        "This payment method is not available. Please choose another one.",
+      );
+    }
+  }
 
   // 2. Read products, zone and settings.
   const productIds = merged.map((item) => item.productId);
@@ -204,18 +224,21 @@ export async function placeOrder(
     );
   }
 
-  const thresholdRows = await db
-    .select({ value: settings.value })
-    .from(settings)
-    .where(eq(settings.key, "free_shipping_threshold"))
-    .limit(1);
-  const freeShippingThreshold = parseThreshold(thresholdRows[0]?.value);
+  let coupon: CouponRow | null = null;
+  if (input.couponCode) {
+    const subtotal = pricedLines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
+    const found = await findCoupon(db, input.couponCode, subtotal, now);
+    if (!found.coupon) {
+      throw new CheckoutError("COUPON_UNAVAILABLE", 409, found.message);
+    }
+    coupon = found.coupon;
+  }
 
   const totals = computeTotals({
     lines: pricedLines,
-    coupon: null, // Coupons are wired in Phase 3.
+    coupon: coupon ? toCouponRule(coupon) : null,
     zoneFee: zone.fee,
-    freeShippingThreshold,
+    freeShippingThreshold: await readFreeShippingThreshold(db),
   });
 
   // 3. The customer's expected total must still match the server quote.
@@ -285,7 +308,8 @@ export async function placeOrder(
       discountTotal: totals.discountTotal,
       shippingFee: totals.shippingFee,
       total: totals.total,
-      couponCode: null,
+      couponCode: coupon?.code ?? null,
+      paymentMethod: input.paymentMethod,
       createdAt: now,
       updatedAt: now,
     })
@@ -303,10 +327,27 @@ export async function placeOrder(
 
   const itemsInsert = db.insert(orderItems).values(itemRows);
 
-  const batch = [...stockUpdates, counterUpdate, orderInsert, itemsInsert] as unknown as [
-    BatchItem<"sqlite">,
-    ...BatchItem<"sqlite">[],
-  ];
+  // Re-checks the coupon inside the batch. Any mismatch writes -1, and reaching max_uses
+  // exceeds it; both violate coupons_used_count_valid and abort the whole order.
+  const couponUpdates = coupon
+    ? [
+        db
+          .update(coupons)
+          .set({
+            usedCount: sql`CASE WHEN ${coupons.isActive} = 1 AND (${coupons.expiresAt} IS NULL OR ${coupons.expiresAt} > ${now}) AND ${coupons.type} = ${coupon.type} AND ${coupons.value} = ${coupon.value} AND ${coupons.freeShipping} = ${coupon.freeShipping ? 1 : 0} THEN ${coupons.usedCount} + 1 ELSE -1 END`,
+            updatedAt: now,
+          })
+          .where(eq(coupons.id, coupon.id)),
+      ]
+    : [];
+
+  const batch = [
+    ...stockUpdates,
+    counterUpdate,
+    orderInsert,
+    itemsInsert,
+    ...couponUpdates,
+  ] as unknown as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]];
 
   let orderNumber: string;
   try {
@@ -328,6 +369,13 @@ export async function placeOrder(
         "Sorry, one of the products in your cart just sold out or is short on stock. Please review your cart.",
       );
     }
+    if (/CHECK constraint failed: coupons_used_count_valid/i.test(text)) {
+      throw new CheckoutError(
+        "COUPON_UNAVAILABLE",
+        409,
+        "This code can no longer be used. Please remove it and check your total.",
+      );
+    }
     if (/CHECK constraint failed: products_(sale_price_valid|price_positive)/i.test(text)) {
       throw new CheckoutError(
         "PRICE_CHANGED",
@@ -342,5 +390,17 @@ export async function placeOrder(
     );
   }
 
-  return { orderNumber, publicToken, total: totals.total, replayed: false };
+  let soldOutSomething = false;
+  try {
+    const emptied = await db
+      .select({ id: products.id })
+      .from(products)
+      .where(and(inArray(products.id, productIds), eq(products.stock, 0)))
+      .limit(1);
+    soldOutSomething = emptied.length > 0;
+  } catch {
+    // The order is already placed; a failed cache check must not report failure.
+  }
+
+  return { orderNumber, publicToken, total: totals.total, replayed: false, soldOutSomething };
 }

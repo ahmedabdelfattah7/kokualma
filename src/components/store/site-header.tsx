@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Brand } from "@/components/store/brand";
+import { CartLink } from "@/components/store/cart-link";
 
 const NAV_LINKS = [
   { href: "/shop/men", label: "Men" },
@@ -42,16 +43,7 @@ export function SiteHeader() {
             <Brand />
           </Link>
           <div className="col-start-3 justify-self-end">
-            <Link
-              href="/cart"
-              aria-label="Cart, 0 items"
-              className="inline-flex items-center gap-2 text-[0.7rem] font-semibold tracking-[0.18em] text-ink uppercase transition-colors hover:text-gold-ink"
-            >
-              <span>Cart</span>
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full border border-hairline bg-surface px-1 text-[0.625rem] tracking-normal text-muted">
-                0
-              </span>
-            </Link>
+            <CartLink />
           </div>
         </div>
         <div className="border-t border-hairline/70 py-2.5 lg:hidden">

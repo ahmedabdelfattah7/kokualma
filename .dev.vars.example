@@ -9,3 +9,8 @@ REVALIDATE_TOKEN=
 
 # Phase 4A only: "true" enables the localhost-only admin bypass. Must stay empty in staging/production.
 ADMIN_LOCAL_BYPASS=
+
+# Cloudflare Turnstile. Leave empty locally (checkout skips the check only when APP_ENV is
+# local or test). Staging/production refuse orders until both are set.
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=

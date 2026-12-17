@@ -105,6 +105,8 @@ export const orders = sqliteTable(
     shippingFee: integer("shipping_fee").notNull().default(0),
     total: integer("total").notNull(),
     couponCode: text("coupon_code"),
+    /** cod | vodafone_cash | instapay (validated by Zod; transfers are checked by the owner). */
+    paymentMethod: text("payment_method").notNull().default("cod"),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },

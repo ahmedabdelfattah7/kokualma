@@ -160,7 +160,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </p>
           {product.sizeMl ? <p className="mt-2 text-sm text-muted">{product.sizeMl} ml</p> : null}
 
-          <PurchasePanel soldOut={soldOut} />
+          <PurchasePanel key={product.id} productId={product.id} soldOut={soldOut} />
 
           {product.description ? (
             <section className="mt-9 border-t border-hairline pt-6">

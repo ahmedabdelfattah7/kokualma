@@ -1,8 +1,24 @@
-/**
- * Purchase controls (plan §6/§14 Phase 2). The cart arrives in Phase 3, so quantity and
- * action buttons are visibly disabled rather than broken.
- */
-export function PurchasePanel({ soldOut }: { soldOut: boolean }) {
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { updateCart, useCart } from "@/components/store/cart-store";
+import { addToCart } from "@/lib/cart";
+import { MAX_QTY_PER_PRODUCT } from "@/lib/schemas/checkout";
+
+const step = "flex h-11 w-10 items-center justify-center text-lg disabled:text-muted";
+
+export function PurchasePanel({ productId, soldOut }: { productId: string; soldOut: boolean }) {
+  const router = useRouter();
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const inCart = useCart().some((item) => item.productId === productId);
+
+  if (soldOut) {
+    return <p className="mt-8 text-sm text-muted">This fragrance is currently sold out.</p>;
+  }
+
   return (
     <div className="mt-8">
       <div className="flex items-stretch gap-3">
@@ -13,43 +29,58 @@ export function PurchasePanel({ soldOut }: { soldOut: boolean }) {
         >
           <button
             type="button"
-            disabled
             aria-label="Decrease quantity"
-            className="flex h-11 w-10 cursor-not-allowed items-center justify-center text-lg text-muted"
+            disabled={quantity <= 1}
+            onClick={() => setQuantity(quantity - 1)}
+            className={step}
           >
             −
           </button>
           <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
-            1
+            {quantity}
           </span>
           <button
             type="button"
-            disabled
             aria-label="Increase quantity"
-            className="flex h-11 w-10 cursor-not-allowed items-center justify-center text-lg text-muted"
+            disabled={quantity >= MAX_QTY_PER_PRODUCT}
+            onClick={() => setQuantity(quantity + 1)}
+            className={step}
           >
             +
           </button>
         </div>
         <button
           type="button"
-          disabled
-          title={soldOut ? "Sold out" : "Online ordering opens soon"}
-          className="flex-1 cursor-not-allowed rounded-full border border-hairline bg-ink/10 px-6 py-3 text-xs font-semibold tracking-[0.16em] text-muted uppercase"
+          onClick={() => {
+            updateCart((items) => addToCart(items, productId, quantity));
+            setAdded(true);
+          }}
+          className="flex-1 rounded-full bg-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep"
         >
-          {soldOut ? "Sold out" : "Add to cart"}
+          Add to cart
         </button>
       </div>
       <button
         type="button"
-        disabled
-        title={soldOut ? "Sold out" : "Online ordering opens soon"}
-        className="mt-3 w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-6 py-3 text-xs font-semibold tracking-[0.16em] text-muted uppercase"
+        onClick={() => {
+          if (!inCart) updateCart((items) => addToCart(items, productId, quantity));
+          router.push("/checkout");
+        }}
+        className="mt-3 w-full rounded-full border border-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-canvas"
       >
         Buy now
       </button>
-      <p className="mt-3 text-center text-xs text-muted">
-        {soldOut ? "This fragrance is currently sold out." : "Online ordering opens soon."}
+      <p className="mt-3 text-center text-xs text-muted" aria-live="polite">
+        {added ? (
+          <>
+            Added to your cart.{" "}
+            <Link href="/cart" className="underline">
+              View cart
+            </Link>
+          </>
+        ) : (
+          "Cash on delivery available."
+        )}
       </p>
     </div>
   );

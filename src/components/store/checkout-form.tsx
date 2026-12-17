@@ -1,0 +1,316 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { CartLines, lineProblem } from "@/components/store/cart-lines";
+import { updateCart, useCart, useHydrated } from "@/components/store/cart-store";
+import { Turnstile } from "@/components/store/turnstile";
+import { useQuote } from "@/components/store/use-quote";
+import { formatEGP } from "@/lib/money";
+import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/payment";
+import { normalizeEgyptianPhone } from "@/lib/phone";
+
+const field =
+  "mt-1.5 w-full rounded-lg border border-hairline bg-surface px-3.5 py-3 text-base text-ink";
+
+const EMPTY = {
+  name: "",
+  phone: "",
+  email: "",
+  governorate: "",
+  city: "",
+  address: "",
+  notes: "",
+};
+
+export function CheckoutForm({
+  governorates,
+  methods,
+  turnstileSiteKey,
+}: {
+  governorates: { name: string; deliverable: boolean }[];
+  methods: PaymentMethod[];
+  turnstileSiteKey: string | null;
+}) {
+  const router = useRouter();
+  const items = useCart();
+  const hydrated = useHydrated();
+  const [customer, setCustomer] = useState(EMPTY);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cod");
+  const [codeInput, setCodeInput] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [token, setToken] = useState("");
+  const [widget, setWidget] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [placed, setPlaced] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** Same key while retrying one attempt; a new key when anything in the order changes. */
+  const attempt = useRef<{ signature: string; key: string } | null>(null);
+  const {
+    quote,
+    error: quoteError,
+    loading,
+    refresh,
+  } = useQuote(items, customer.governorate, couponCode);
+
+  if (!hydrated || placed) {
+    return <p className="mt-10 text-center text-muted">{placed ? "Order placed…" : "Loading…"}</p>;
+  }
+  if (items.length === 0) {
+    return (
+      <p className="mt-10 text-center text-muted">
+        Your cart is empty.{" "}
+        <Link href="/shop" className="underline">
+          Shop all fragrances
+        </Link>
+      </p>
+    );
+  }
+
+  const blocked = !quote || quote.lines.some((line) => lineProblem(line));
+  const zoneMissing = Boolean(customer.governorate) && !loading && quote?.shippingFee == null;
+
+  const set = (name: keyof typeof EMPTY) => ({
+    name,
+    value: customer[name],
+    onChange: (event: { target: { value: string } }) =>
+      setCustomer((current) => ({ ...current, [name]: event.target.value })),
+    className: field,
+  });
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (submitting || !quote || quote.total == null) return;
+    if (!normalizeEgyptianPhone(customer.phone)) {
+      setError("Please enter a valid Egyptian mobile number, for example 01012345678.");
+      return;
+    }
+    if (turnstileSiteKey && !token) {
+      setError("Please wait for the security check to finish.");
+      return;
+    }
+    const order = {
+      items,
+      customer,
+      paymentMethod,
+      expectedTotal: quote.total,
+      ...(quote.coupon?.applied ? { couponCode: quote.coupon.code } : {}),
+    };
+    const signature = JSON.stringify(order);
+    if (attempt.current?.signature !== signature) {
+      attempt.current = { signature, key: crypto.randomUUID() };
+    }
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          ...order,
+          idempotencyKey: attempt.current.key,
+          ...(token ? { turnstileToken: token } : {}),
+        }),
+      });
+      const result = (await response.json()) as {
+        publicToken?: string;
+        error?: { message: string; fields?: { path: string; message: string }[] };
+      };
+      if (response.ok && result.publicToken) {
+        setPlaced(true);
+        updateCart(() => []);
+        router.push(`/order/${result.publicToken}`);
+        return;
+      }
+      const fields = result.error?.fields?.map((item) => item.path.split(".").pop()).join(", ");
+      setError(
+        `${result.error?.message ?? "We could not place your order."}${fields ? ` (${fields})` : ""}`,
+      );
+      refresh();
+    } catch {
+      setError("We could not reach the store. Check your connection and try again.");
+    }
+    setToken("");
+    setWidget((value) => value + 1);
+    setSubmitting(false);
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="space-y-5">
+        <h2 className="text-2xl">Delivery details</h2>
+        <label className="block text-sm">
+          Full name
+          <input {...set("name")} required minLength={2} maxLength={120} autoComplete="name" />
+        </label>
+        <label className="block text-sm">
+          Mobile number
+          <input
+            {...set("phone")}
+            required
+            type="tel"
+            inputMode="tel"
+            maxLength={24}
+            autoComplete="tel"
+            placeholder="01012345678"
+          />
+        </label>
+        <label className="block text-sm">
+          Email (optional)
+          <input {...set("email")} type="email" maxLength={254} autoComplete="email" />
+        </label>
+        <label className="block text-sm">
+          Governorate
+          <select {...set("governorate")} required>
+            <option value="">Choose…</option>
+            {governorates.map((item) => (
+              <option key={item.name} value={item.name} disabled={!item.deliverable}>
+                {item.name}
+                {item.deliverable ? "" : " (not available yet)"}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          City or area
+          <input {...set("city")} required maxLength={120} autoComplete="address-level2" />
+        </label>
+        <label className="block text-sm">
+          Street, building, floor, apartment
+          <textarea
+            {...set("address")}
+            required
+            minLength={5}
+            maxLength={500}
+            rows={3}
+            autoComplete="street-address"
+          />
+        </label>
+        <label className="block text-sm">
+          Notes (optional)
+          <textarea {...set("notes")} maxLength={1000} rows={2} />
+        </label>
+
+        <fieldset>
+          <legend className="text-2xl">Payment</legend>
+          <div className="mt-3 space-y-2">
+            {methods.map((method) => (
+              <label
+                key={method}
+                className="flex items-center gap-3 rounded-lg border border-hairline bg-surface px-4 py-3"
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={paymentMethod === method}
+                  onChange={() => setPaymentMethod(method)}
+                />
+                <span>{PAYMENT_LABELS[method]}</span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            {paymentMethod === "cod"
+              ? "Pay in cash when your order arrives."
+              : "You will see where to send the money after placing the order. We confirm it once the transfer arrives."}
+          </p>
+        </fieldset>
+      </div>
+
+      <div>
+        <h2 className="text-2xl">Your order</h2>
+        {quoteError ? (
+          <p role="alert" className="mt-4">
+            {quoteError}{" "}
+            <button type="button" onClick={refresh} className="underline">
+              Try again
+            </button>
+          </p>
+        ) : null}
+        {quote ? (
+          <>
+            <div className="mt-4">
+              <CartLines lines={quote.lines} />
+            </div>
+            <div className="mt-4 flex gap-2">
+              <label className="flex-1 text-sm">
+                <span className="sr-only">Discount code</span>
+                <input
+                  value={codeInput}
+                  onChange={(event) => setCodeInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter") return;
+                    event.preventDefault();
+                    setCouponCode(codeInput.trim().toUpperCase());
+                  }}
+                  maxLength={40}
+                  placeholder="Discount code"
+                  className={`${field} mt-0`}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => setCouponCode(codeInput.trim().toUpperCase())}
+                className="rounded-lg border border-ink px-5 text-xs font-semibold tracking-[0.14em] uppercase"
+              >
+                Apply
+              </button>
+            </div>
+            {quote.coupon ? (
+              <p className="mt-2 text-sm" aria-live="polite">
+                {quote.coupon.applied ? `Code ${quote.coupon.code} applied.` : quote.coupon.message}
+              </p>
+            ) : null}
+            <dl className="mt-5 space-y-2">
+              <div className="flex justify-between">
+                <dt>Subtotal</dt>
+                <dd>{formatEGP(quote.subtotal)}</dd>
+              </div>
+              {quote.discountTotal > 0 ? (
+                <div className="flex justify-between">
+                  <dt>Discount</dt>
+                  <dd>−{formatEGP(quote.discountTotal)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between">
+                <dt>Delivery</dt>
+                <dd>
+                  {quote.shippingFee == null
+                    ? "Choose a governorate"
+                    : quote.shippingFee === 0
+                      ? "Free"
+                      : formatEGP(quote.shippingFee)}
+                </dd>
+              </div>
+              <div className="flex justify-between border-t border-hairline pt-3 text-xl">
+                <dt>Total</dt>
+                <dd>{quote.total == null || loading ? "—" : formatEGP(quote.total)}</dd>
+              </div>
+            </dl>
+          </>
+        ) : null}
+        {zoneMissing ? (
+          <p className="mt-3 text-sm text-red-700">We cannot deliver to this governorate yet.</p>
+        ) : null}
+        {turnstileSiteKey ? (
+          <div className="mt-5">
+            <Turnstile key={widget} siteKey={turnstileSiteKey} onToken={setToken} />
+          </div>
+        ) : null}
+        {error ? (
+          <p role="alert" className="mt-5 text-sm text-red-700">
+            {error}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={submitting || blocked || loading || quote?.total == null}
+          className="mt-5 w-full rounded-full bg-ink px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? "Placing order…" : "Place order"}
+        </button>
+      </div>
+    </form>
+  );
+}

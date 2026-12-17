@@ -1,62 +1,98 @@
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "@/db";
-import { checkoutRequestSchema } from "@/lib/schemas/checkout";
+import { cartQuoteRequestSchema, checkoutRequestSchema } from "@/lib/schemas/checkout";
 import { CheckoutError, placeOrder } from "../services/checkout";
+import { enforceRateLimit, verifyTurnstile } from "../services/protect";
+import { quoteCart } from "../services/quote";
 
 export type AppEnv = { Bindings: CloudflareEnv };
 
-export const apiRoutes = new Hono<AppEnv>();
+export interface RouteDeps {
+  /** Expires cached catalogue pages, e.g. after a product sells out. */
+  revalidateProducts?: () => void | Promise<void>;
+}
 
-apiRoutes.get("/health", (c) => {
-  return c.json({ ok: true, env: c.env.APP_ENV ?? "unknown" });
-});
+export function createApiRoutes(deps: RouteDeps = {}) {
+  const apiRoutes = new Hono<AppEnv>();
 
-apiRoutes.post("/checkout", async (c) => {
-  let body: unknown;
-  try {
-    body = await c.req.json();
-  } catch {
-    return c.json(
-      { error: { code: "INVALID_JSON", message: "Request body must be valid JSON." } },
-      400,
-    );
-  }
+  apiRoutes.get("/health", (c) => {
+    return c.json({ ok: true, env: c.env.APP_ENV ?? "unknown" });
+  });
 
-  const parsed = checkoutRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json(
-      {
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Please check the highlighted fields and try again.",
-          fields: parsed.error.issues.map((issue) => ({
-            path: issue.path.join("."),
-            message: issue.message,
-          })),
-        },
-      },
-      400,
-    );
-  }
+  const invalidJson = {
+    error: { code: "INVALID_JSON", message: "Request body must be valid JSON." },
+  };
 
-  try {
-    const db = createDb(c.env.DB);
-    const result = await placeOrder(db, parsed.data);
-    return c.json(result, result.replayed ? 200 : 201);
-  } catch (err) {
-    if (err instanceof CheckoutError) {
-      return c.json(
-        {
-          error: {
-            code: err.code,
-            message: err.message,
-            ...(err.details ? { details: err.details } : {}),
-          },
-        },
-        err.status as ContentfulStatusCode,
-      );
+  const validationError = (issues: { path: PropertyKey[]; message: string }[]) => ({
+    error: {
+      code: "VALIDATION_ERROR",
+      message: "Please check the highlighted fields and try again.",
+      fields: issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })),
+    },
+  });
+
+  apiRoutes.post("/cart/validate", async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json(invalidJson, 400);
     }
-    throw err;
-  }
-});
+    const parsed = cartQuoteRequestSchema.safeParse(body);
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    const quote = await quoteCart(createDb(c.env.DB), parsed.data);
+    if ("error" in quote) {
+      return c.json({ error: { code: "INVALID_ITEMS", message: quote.error } }, 400);
+    }
+    c.header("Cache-Control", "no-store");
+    return c.json(quote);
+  });
+
+  apiRoutes.post("/checkout", async (c) => {
+    let body: unknown;
+    try {
+      body = await c.req.json();
+    } catch {
+      return c.json(invalidJson, 400);
+    }
+
+    const parsed = checkoutRequestSchema.safeParse(body);
+    if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+
+    const ip = c.req.header("cf-connecting-ip");
+    try {
+      await enforceRateLimit(c.env, ip ?? "unknown");
+      const { soldOutSomething, ...result } = await placeOrder(
+        createDb(c.env.DB),
+        parsed.data,
+        Date.now(),
+        () => verifyTurnstile(c.env, parsed.data.turnstileToken, ip),
+      );
+      if (soldOutSomething) {
+        try {
+          await deps.revalidateProducts?.();
+        } catch {
+          console.error("revalidate_failed", { orderNumber: result.orderNumber });
+        }
+      }
+      return c.json(result, result.replayed ? 200 : 201);
+    } catch (err) {
+      if (err instanceof CheckoutError) {
+        return c.json(
+          {
+            error: {
+              code: err.code,
+              message: err.message,
+              ...(err.details ? { details: err.details } : {}),
+            },
+          },
+          err.status as ContentfulStatusCode,
+        );
+      }
+      throw err;
+    }
+  });
+
+  return apiRoutes;
+}

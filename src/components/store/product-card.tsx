@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- plain <img> with pre-generated WebP srcSet (plan §3.4); no on-the-fly optimiser */
 import Link from "next/link";
+import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import type { StoreProduct } from "@/db/queries/storefront";
 import { fallbackImageWidth, imageSrcSet, imageUrl } from "@/lib/images";
 import { formatEGP } from "@/lib/money";
@@ -16,8 +17,7 @@ export interface ProductCardProps {
 /**
  * Single product card (plan §6): 4:5 image, serif name, muted "Inspired by", price with
  * struck old price, sale/sold-out badge, hover cross-fade to the second image on
- * hover-capable devices, and an always-visible add-to-cart button. The cart arrives in
- * Phase 3, so the button is visibly disabled rather than broken.
+ * hover-capable devices, and an always-visible add-to-cart button.
  */
 export function ProductCard({
   product,
@@ -108,14 +108,17 @@ export function ProductCard({
           ) : null}
         </p>
         <div className="mt-3.5 flex flex-1 items-end">
-          <button
-            type="button"
-            disabled
-            title={soldOut ? "Sold out" : "Online ordering opens soon"}
-            className="w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase"
-          >
-            {soldOut ? "Sold out" : "Add to cart"}
-          </button>
+          {soldOut ? (
+            <button
+              type="button"
+              disabled
+              className="w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase"
+            >
+              Sold out
+            </button>
+          ) : (
+            <AddToCartButton productId={product.id} name={product.name} />
+          )}
         </div>
       </div>
     </article>

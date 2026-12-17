@@ -10,6 +10,9 @@ declare global {
     APP_ENV?: string;
     REVALIDATE_TOKEN?: string;
     ADMIN_LOCAL_BYPASS?: string;
+    TURNSTILE_SITE_KEY?: string;
+    TURNSTILE_SECRET_KEY?: string;
+    CHECKOUT_RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };
   }
 }
 

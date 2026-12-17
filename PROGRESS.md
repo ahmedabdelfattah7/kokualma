@@ -265,3 +265,13 @@ Route (app)
 - "Limited time" deals copy is taken from the current site. TODO(owner): confirm, and WhatsApp number for the floating button.
 - Not done: filter/sort/search, cart, static pages, Lighthouse, e2e.
 - Category pages have silent looping video heroes (`public/video/`, original quality with audio removed; men and unisex are 720p, women 1080p, poster, pause button, no autoplay with reduced motion), from owner-supplied files. TODO(owner): confirm the footage is licensed for commercial web use.
+
+## Phase 3: cart and checkout (2026-12-17, branch `phase-3-cart-checkout`, local only)
+
+- Done: cart (localStorage holds IDs and quantities only), `/cart`, `/checkout`, `/order/[token]`, `POST /api/cart/validate`, coupons inside the order batch, Turnstile verification (skipped only when APP_ENV is local/test; staging/production refuse orders without keys), rate-limit binding, catalogue revalidation when stock reaches 0.
+- Owner decision: no online payment. Cash on delivery, Vodafone Cash and InstaPay (manual transfer; owner confirms the order after checking the money). New column `orders.payment_method` (migration 0001). A transfer method is offered only when its setting exists: `payment_vodafone_cash_number`, `payment_instapay_address`.
+- Fake local data only: `pnpm db:fake-checkout:local` (fees, test transfer values, coupon TESTONLY10).
+- Checks: lint, typecheck, test (97/97), build, format:check pass; one order placed in the local browser.
+- Not done: `pnpm test:e2e` (Playwright browsers not installed), staging run and CPU measurement, cart drawer, email after order (hook in the email module at merge), Turnstile widget never exercised with keys, rate-limit binding availability on the free plan unverified.
+- TODO(owner): Vodafone Cash number, InstaPay address, shipping fee per governorate, real stock, coupon terms (WELCOME15), Turnstile keys.
+- Note for admin work: show `payment_method` on orders and let settings edit the two transfer values.
