@@ -264,4 +264,4 @@ Route (app)
 - `public/home/*.webp`: owner-supplied ChatGPT images (men, unisex, women, Primal bottle), 600 and 1024 px. They replace the earlier photos, including the one with another brand's bottle.
 - "Limited time" deals copy is taken from the current site. TODO(owner): confirm, and WhatsApp number for the floating button.
 - Not done: filter/sort/search, cart, static pages, Lighthouse, e2e.
-- Category pages have silent looping video heroes (`public/video/`, 720p, poster, pause button, no autoplay with reduced motion), from owner-supplied files. TODO(owner): confirm the footage is licensed for commercial web use.
+- Category pages have silent looping video heroes (`public/video/`, original quality with audio removed; men and unisex are 720p, women 1080p, poster, pause button, no autoplay with reduced motion), from owner-supplied files. TODO(owner): confirm the footage is licensed for commercial web use.
