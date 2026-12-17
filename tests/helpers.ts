@@ -3,6 +3,7 @@ import { createDb, type Database } from "@/db";
 import {
   categories,
   counters,
+  emailLogs,
   orderItems,
   orders,
   products,
@@ -29,6 +30,7 @@ export function testDb(): Database {
 /** Obviously fake fixture for checkout/API tests (separate from the real catalogue seed). */
 export async function seedTestData(db: Database): Promise<void> {
   // Storage is isolated per test file, so reset explicitly before each test.
+  await db.delete(emailLogs);
   await db.delete(orderItems);
   await db.delete(orders);
   await db.delete(products);

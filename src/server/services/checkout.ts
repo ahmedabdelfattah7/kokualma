@@ -60,6 +60,8 @@ export interface CheckoutResult {
   replayed: boolean;
   /** True when this order took the last unit of something, so cached pages are stale. */
   soldOutSomething?: boolean;
+  /** Set only for a newly created order (not a replay); used to send its emails. */
+  orderId?: string;
 }
 
 interface ExistingOrder {
@@ -402,5 +404,12 @@ export async function placeOrder(
     // The order is already placed; a failed cache check must not report failure.
   }
 
-  return { orderNumber, publicToken, total: totals.total, replayed: false, soldOutSomething };
+  return {
+    orderNumber,
+    publicToken,
+    total: totals.total,
+    replayed: false,
+    soldOutSomething,
+    orderId,
+  };
 }

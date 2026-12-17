@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "@/db";
 import { cartQuoteRequestSchema, checkoutRequestSchema } from "@/lib/schemas/checkout";
+import { sendOrderEmails } from "../email";
 import { CheckoutError, placeOrder } from "../services/checkout";
 import { enforceRateLimit, verifyTurnstile } from "../services/protect";
 import { quoteCart } from "../services/quote";
@@ -63,8 +64,9 @@ export function createApiRoutes(deps: RouteDeps = {}) {
     const ip = c.req.header("cf-connecting-ip");
     try {
       await enforceRateLimit(c.env, ip ?? "unknown");
-      const { soldOutSomething, ...result } = await placeOrder(
-        createDb(c.env.DB),
+      const db = createDb(c.env.DB);
+      const { soldOutSomething, orderId, ...result } = await placeOrder(
+        db,
         parsed.data,
         Date.now(),
         () => verifyTurnstile(c.env, parsed.data.turnstileToken, ip),
@@ -74,6 +76,15 @@ export function createApiRoutes(deps: RouteDeps = {}) {
           await deps.revalidateProducts?.();
         } catch {
           console.error("revalidate_failed", { orderNumber: result.orderNumber });
+        }
+      }
+      if (orderId) {
+        // After the order is committed; sendOrderEmails records failures and never throws.
+        const sending = sendOrderEmails(db, c.env, orderId);
+        try {
+          c.executionCtx.waitUntil(sending);
+        } catch {
+          await sending; // No execution context (tests).
         }
       }
       return c.json(result, result.replayed ? 200 : 201);

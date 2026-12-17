@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:test";
-import { coupons, orders, products, settings } from "@/db/schema";
+import { coupons, emailLogs, orders, products, settings } from "@/db/schema";
 import type { Database } from "@/db";
 import { createApp } from "@/server/app";
 import { placeOrder } from "@/server/services/checkout";
@@ -12,6 +12,7 @@ let db: Database;
 
 beforeEach(async () => {
   db = testDb();
+  await db.delete(emailLogs);
   await seedTestData(db);
   await db.delete(coupons);
 });
@@ -179,5 +180,28 @@ describe("anti-spam", () => {
     expect(res.status).toBe(201);
     expect(revalidateProducts).toHaveBeenCalledTimes(1);
     expect(await res.json()).not.toHaveProperty("soldOutSomething");
+  });
+});
+
+describe("order emails after checkout", () => {
+  const bindings = () => ({ DB: env.DB, APP_ENV: "test" }) as unknown as CloudflareEnv;
+  const request = () =>
+    new Request("http://localhost/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(makeCheckoutInput()),
+    });
+
+  it("records one owner attempt per new order and none for a replay", async () => {
+    await db.delete(emailLogs);
+    const app = createApp();
+    expect((await app.fetch(request(), bindings())).status).toBe(201);
+    const replay = await app.fetch(request(), bindings());
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).not.toHaveProperty("orderId");
+    // Email is not configured in tests, so the attempt is logged as failed; the order stands.
+    expect(await db.select().from(emailLogs)).toMatchObject([
+      { kind: "order_owner", status: "failed" },
+    ]);
   });
 });
