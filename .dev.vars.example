@@ -9,3 +9,15 @@ REVALIDATE_TOKEN=
 
 # Phase 4A only: "true" enables the localhost-only admin bypass. Must stay empty in staging/production.
 ADMIN_LOCAL_BYPASS=
+
+# Email (Resend, plan §12). Leave empty locally: with no RESEND_API_KEY no email is sent
+# and email_logs rows are marked failed. Never commit real values.
+# Sender on the sending subdomain, e.g. KUKO ALMA <orders@send.kukoalma.com>
+EMAIL_FROM=
+# Owner inbox used as Reply-To on customer emails
+EMAIL_REPLY_TO=
+RESEND_API_KEY=
+# Staging only: comma-separated allow-list of test addresses (empty in production)
+EMAIL_STAGING_ALLOWLIST=
+# Public origin used in email links (e.g. the staging workers.dev URL)
+SITE_URL=

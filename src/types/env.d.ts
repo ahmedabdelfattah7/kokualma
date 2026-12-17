@@ -10,6 +10,14 @@ declare global {
     APP_ENV?: string;
     REVALIDATE_TOKEN?: string;
     ADMIN_LOCAL_BYPASS?: string;
+    /** Email (plan §12). Empty locally: no email is sent and logs are marked failed. */
+    RESEND_API_KEY?: string;
+    EMAIL_FROM?: string;
+    EMAIL_REPLY_TO?: string;
+    /** Comma-separated test addresses; required for any send when APP_ENV=staging. */
+    EMAIL_STAGING_ALLOWLIST?: string;
+    /** Public origin for links in emails (staging URL etc.); defaults to https://kukoalma.com. */
+    SITE_URL?: string;
   }
 }
 
