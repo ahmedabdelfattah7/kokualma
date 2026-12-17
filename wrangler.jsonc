@@ -82,13 +82,13 @@
         {
           "binding": "DB",
           "database_name": "kukoalma-staging",
-          "database_id": "TODO_OWNER_STAGING_D1_ID",
+          "database_id": "74c8175a-f2fb-499c-ace4-f7e3837ce782",
           "migrations_dir": "drizzle",
         },
         {
           "binding": "NEXT_TAG_CACHE_D1",
           "database_name": "kukoalma-staging",
-          "database_id": "TODO_OWNER_STAGING_D1_ID",
+          "database_id": "74c8175a-f2fb-499c-ace4-f7e3837ce782",
           "migrations_dir": "drizzle",
         },
       ],
