@@ -1,5 +1,5 @@
 -- FAKE VALUES FOR LOCAL TESTING ONLY. Never run against staging with real customers or production.
-UPDATE shipping_zones SET fee = 5000 WHERE governorate IN ('Cairo', 'Giza', 'Alexandria');
+UPDATE shipping_zones SET fee = 5000, is_active = 1;
 INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES
   ('payment_vodafone_cash_number', 'TEST-NOT-A-REAL-NUMBER', 0),
   ('payment_instapay_address', 'test@not-a-real-address', 0);
