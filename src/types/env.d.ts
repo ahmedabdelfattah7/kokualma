@@ -1,11 +1,11 @@
-import type { D1Database, Fetcher, R2Bucket } from "@cloudflare/workers-types";
+import type { D1Database, Fetcher, KVNamespace } from "@cloudflare/workers-types";
 
 declare global {
   interface CloudflareEnv {
     DB: D1Database;
     NEXT_TAG_CACHE_D1: D1Database;
-    NEXT_INC_CACHE_R2_BUCKET: R2Bucket;
-    IMAGES: R2Bucket;
+    NEXT_INC_CACHE_KV: KVNamespace;
+    IMAGES: KVNamespace;
     ASSETS: Fetcher;
     APP_ENV?: string;
     REVALIDATE_TOKEN?: string;

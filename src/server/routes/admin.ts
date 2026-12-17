@@ -323,7 +323,7 @@ export function createAdminRoutes(deps: AdminDeps = {}) {
       files.push({ key: imageObjectKey(base, size), bytes, type });
     }
     for (const file of files) {
-      await c.env.IMAGES.put(file.key, file.bytes, { httpMetadata: { contentType: file.type } });
+      await c.env.IMAGES.put(file.key, file.bytes, { metadata: { contentType: file.type } });
     }
 
     const existing = await imagesOf(c.var.db, productId);
@@ -362,7 +362,7 @@ export function createAdminRoutes(deps: AdminDeps = {}) {
           .set({ isPrimary: true })
           .where(eq(productImages.id, next.id));
       }
-      // The files stay in R2: old cached pages may still point at them.
+      // The files stay in storage: old cached pages may still point at them.
     } else if (action === "main") {
       await c.var.db
         .update(productImages)

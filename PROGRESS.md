@@ -282,3 +282,9 @@ Route (app)
 - Deviations: admin pages answer strangers with 404 (API answers 403); no drag-to-reorder for images (buttons); images resized in the browser (JPEG where the browser cannot write WebP); announcement bar and branded OG image not built.
 - Local backup and restore rehearsed. Staging backup, deploy, CPU time, real email, Turnstile keys, Access, e2e and Lighthouse are NOT verified.
 - Admin emails are in `.dev.vars` (ADMIN_EMAILS), not in git. Owner decision: sign-in by emailed one-time code (Cloudflare Access), no passwords.
+
+## 2026-12-17: KV instead of R2 (owner decision)
+
+- The owner has no payment card for R2. Images and the OpenNext incremental cache now use Workers KV; the tag cache stays in D1.
+- Free-plan limits to watch: 100,000 reads and 1,000 writes a day; changes can take about a minute to appear. A traffic spike could stop images loading until the daily reset. R2 remains the option once a card exists.
+- `product_images.r2_key_base` keeps its name (no migration); it is the KV key prefix.

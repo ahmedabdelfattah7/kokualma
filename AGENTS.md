@@ -9,7 +9,7 @@ Read `PROGRESS.md` and `KUKOALMA_AGENT_PLAN.md` before doing anything. The plan 
 - Tailwind CSS v4 with CSS-variable design tokens (`src/app/globals.css`)
 - Hono mounted at `/api/*` (`src/app/api/[[...route]]/route.ts` -> `src/server/app.ts`)
 - Cloudflare D1 + Drizzle ORM (`src/db/schema.ts`, migrations in `drizzle/`)
-- Cloudflare R2 for images and the OpenNext incremental cache
+- Cloudflare Workers KV for images and the OpenNext incremental cache (owner decision 2026-12-17: R2 needs a payment card)
 - Zod shared schemas (`src/lib/schemas/`)
 - Vitest + `@cloudflare/vitest-plugin` (tests run inside workerd with a local D1), Playwright for E2E
 - pnpm 10, ESLint 9 (`eslint-config-next` flat config), Prettier
@@ -22,7 +22,7 @@ Node 24 is required for the toolchain (Wrangler's undici dependency fails on Nod
 | ----------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `pnpm dev`                          | Next dev server with local Cloudflare bindings (OpenNext dev init)                                 |
 | `pnpm build`                        | `next build`                                                                                       |
-| `pnpm preview`                      | OpenNext build + local Workers runtime (wrangler dev, local D1/R2)                                 |
+| `pnpm preview`                      | OpenNext build + local Workers runtime (wrangler dev, local D1/KV)                                 |
 | `pnpm deploy:staging`               | OpenNext build + deploy to the `staging` Wrangler environment (needs owner Cloudflare account)     |
 | `pnpm lint`                         | ESLint                                                                                             |
 | `pnpm typecheck`                    | `tsc --noEmit`                                                                                     |
@@ -33,10 +33,10 @@ Node 24 is required for the toolchain (Wrangler's undici dependency fails on Nod
 | `pnpm db:seed:local`                | Build catalogue seed, apply migrations, seed local D1 (20 products, 27 governorates)               |
 | `pnpm catalogue:build`              | Build `data/catalogue-diff.md` and `data/generated/seed.sql` from the export                       |
 | `pnpm images:build`                 | Convert originals to WebP 400/800 + real width (no upscaling, q80) + manifest in `data/generated/` |
-| `pnpm images:upload:local`          | Upload generated WebPs to local R2 emulation (bucket `kukoalma-images-local`)                      |
+| `pnpm images:upload:local`          | Upload generated WebPs to local KV emulation                                                       |
 | `pnpm format` / `pnpm format:check` | Prettier                                                                                           |
 
-Local D1/R2 state lives in `.wrangler/state`. `.dev.vars` is git-ignored; commit only `.dev.vars.example` with empty values.
+Local D1/KV state lives in `.wrangler/state`. `.dev.vars` is git-ignored; commit only `.dev.vars.example` with empty values.
 
 ## Repository layout
 
@@ -63,7 +63,7 @@ tests/               unit + db (workerd) tests; tests/e2e for Playwright
 - Use logical CSS properties for future RTL. Honour `prefers-reduced-motion`.
 - Never use `proxy.ts`/middleware for auth. Admin auth is checked in layout, server code and Hono middleware.
 - No secrets in code, chat, logs, screenshots or reports.
-- Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; R2 keys are `products/<slug>/<slug>-NN-<width>.webp`. Variants never upscale: 400 and 800 px where the original is wider, plus the original's real width as the largest variant (`src/lib/images.ts` is the single source of variant widths).
+- Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; image keys are `products/<slug>/<slug>-NN-<width>.webp`. Variants never upscale: 400 and 800 px where the original is wider, plus the original's real width as the largest variant (`src/lib/images.ts` is the single source of variant widths).
 - Seed stock is placeholder (0 sold out, 10 otherwise) and all governorate fees are NULL until the owner confirms real values — never present placeholder values as real business data.
 
 ## Rules that always apply (plan §0 and §9)

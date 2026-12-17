@@ -22,7 +22,7 @@ Revenue counts as collected only when an order is delivered.
 
 ## Before launch (only the owners can do these)
 
-1. **Cloudflare account** with Workers, D1, R2 and Turnstile. R2 may ask for a payment card.
+1. **Cloudflare account** with Workers, D1, KV and Turnstile (all have free allowances).
 2. **Admin sign-in (Cloudflare Access):** create an application covering `/admin` and
    `/api/admin`, login method "One-time PIN", and allow only the admin emails. Set the Worker
    secrets `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD` and `ADMIN_EMAILS`. Without them the dashboard
@@ -40,7 +40,7 @@ Never run `pnpm db:fake-checkout:local` values on a real store.
 
 ## Staging test, then launch
 
-1. Put the real D1 and R2 ids in `wrangler.jsonc`, then `pnpm deploy:staging`. Staging is
+1. Put the real D1 and KV ids in `wrangler.jsonc`, then `pnpm deploy:staging`. Staging is
    hidden from search engines.
 2. On staging: place an order on a phone, check both emails reach a Gmail inbox, confirm and
    cancel an order in the dashboard, add a product photo from a phone, check old links such as

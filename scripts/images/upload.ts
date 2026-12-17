@@ -1,31 +1,21 @@
-import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Uploads generated WebP variants to R2: `--local` for the emulation on this computer,
- * `--staging` for the staging bucket (needs `wrangler login`).
+ * Uploads generated WebP variants to the IMAGES KV namespace: `--local` for the emulation
+ * on this computer, `--staging` for the staging namespace (needs `wrangler login`).
  */
 
-const CACHE_CONTROL = "public, max-age=31536000, immutable";
-
-interface ManifestVariant {
-  key: string;
-  file: string;
-}
-
-interface ManifestImage {
-  variants: ManifestVariant[];
-}
-
 interface Manifest {
-  images: ManifestImage[];
+  images: { variants: { key: string; file: string }[] }[];
 }
 
 const TARGETS = {
-  "--local": { bucket: "kukoalma-images-local", flag: "--local" },
-  "--staging": { bucket: "kukoalma-images-staging", flag: "--remote" },
+  "--local": ["--local"],
+  "--staging": ["--env", "staging", "--remote"],
 } as const;
 
 const args = process.argv.slice(2);
@@ -39,52 +29,25 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const manifest = JSON.parse(
   readFileSync(path.join(root, "data", "generated", "images-manifest.json"), "utf8"),
 ) as Manifest;
-const variants = manifest.images.flatMap((image) => image.variants);
+const entries = manifest.images
+  .flatMap((image) => image.variants)
+  .map((variant) => ({
+    key: variant.key,
+    value: readFileSync(path.resolve(root, variant.file)).toString("base64"),
+    base64: true,
+    metadata: { contentType: "image/webp" },
+  }));
 
-function putObject(variant: ManifestVariant): Promise<void> {
-  const { bucket, flag } = target!;
-  return new Promise((resolve, reject) => {
-    const child = spawn(
-      "pnpm",
-      [
-        "exec",
-        "wrangler",
-        "r2",
-        "object",
-        "put",
-        `${bucket}/${variant.key}`,
-        `--file=${variant.file}`,
-        flag,
-        "--content-type=image/webp",
-        `--cache-control=${CACHE_CONTROL}`,
-      ],
-      { cwd: root, stdio: ["ignore", "pipe", "pipe"] },
-    );
-    let output = "";
-    child.stdout.on("data", (chunk: Buffer) => (output += chunk.toString()));
-    child.stderr.on("data", (chunk: Buffer) => (output += chunk.toString()));
-    child.on("error", reject);
-    child.on("close", (code) => {
-      if (code === 0) resolve();
-      else
-        reject(new Error(`wrangler r2 object put failed for ${variant.key} (${code}):\n${output}`));
-    });
-  });
+const folder = mkdtempSync(path.join(tmpdir(), "kukoalma-images-"));
+try {
+  const file = path.join(folder, "bulk.json");
+  writeFileSync(file, JSON.stringify(entries));
+  execFileSync(
+    "pnpm",
+    ["exec", "wrangler", "kv", "bulk", "put", file, "--binding=IMAGES", ...target],
+    { cwd: root, stdio: "inherit" },
+  );
+} finally {
+  rmSync(folder, { recursive: true, force: true });
 }
-
-// Wrangler's local R2 state is SQLite-backed, so uploads must run sequentially
-// (parallel wrangler processes fail with SQLITE_BUSY).
-for (const [index, variant] of variants.entries()) {
-  await putObject(variant);
-  const uploaded = index + 1;
-  if (uploaded % 20 === 0 || uploaded === variants.length) {
-    console.log(`uploaded ${uploaded}/${variants.length}`);
-  }
-}
-console.log(
-  JSON.stringify(
-    { bucket: target.bucket, uploaded: variants.length, objects: variants.length },
-    null,
-    2,
-  ),
-);
+console.log(`uploaded ${entries.length} images`);

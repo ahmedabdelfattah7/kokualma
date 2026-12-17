@@ -38,17 +38,11 @@
       "migrations_dir": "drizzle",
     },
   ],
-  // OpenNext incremental cache + product images. Local dev/preview uses Miniflare's local R2.
-  // TODO(owner): create the staging buckets once R2 activation is confirmed; names are placeholders.
-  "r2_buckets": [
-    {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "kukoalma-inc-cache-local",
-    },
-    {
-      "binding": "IMAGES",
-      "bucket_name": "kukoalma-images-local",
-    },
+  // OpenNext incremental cache + product images, in Workers KV (R2 needs a payment card).
+  // Local dev/preview uses Miniflare's local KV.
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "kukoalma-cache-local" },
+    { "binding": "IMAGES", "id": "kukoalma-images-local" },
   ],
   // Limits order attempts per IP. [verify] free-plan availability on first staging deploy.
   "ratelimits": [
@@ -92,15 +86,9 @@
           "migrations_dir": "drizzle",
         },
       ],
-      "r2_buckets": [
-        {
-          "binding": "NEXT_INC_CACHE_R2_BUCKET",
-          "bucket_name": "kukoalma-inc-cache-staging",
-        },
-        {
-          "binding": "IMAGES",
-          "bucket_name": "kukoalma-images-staging",
-        },
+      "kv_namespaces": [
+        { "binding": "NEXT_INC_CACHE_KV", "id": "6165d77041544d3b8c067986abb2be69" },
+        { "binding": "IMAGES", "id": "a9854732c9bb4cc288a580979aea7540" },
       ],
     },
   },

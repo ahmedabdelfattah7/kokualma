@@ -1,7 +1,7 @@
 import { getEnv } from "@/db";
 import { serveImage } from "@/server/images";
 
-// Reads the IMAGES R2 binding per request; the response sets a long-lived Cache-Control.
+// Reads the IMAGES KV binding per request; the response sets a long-lived Cache-Control.
 export const dynamic = "force-dynamic";
 
 export async function GET(

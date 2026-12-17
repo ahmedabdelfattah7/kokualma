@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { env } from "cloudflare:test";
-import type { R2Bucket } from "@cloudflare/workers-types";
+import type { KVNamespace } from "@cloudflare/workers-types";
 import rawExport from "../../data/catalogue-export.json";
 import { buildSeedStatements, normalizeCatalogue, type RawCatalogueExport } from "@/lib/catalogue";
 import { variantWidthsFor } from "@/lib/images";
@@ -83,25 +83,24 @@ describe("storefront D1 queries", () => {
   });
 });
 
-describe("image serving from R2", () => {
-  function fakeBucket(objects: Record<string, { body: string; contentType?: string }>) {
+describe("image serving from KV", () => {
+  function fakeStore(objects: Record<string, { body: string; contentType?: string }>) {
     return {
-      async get(key: string) {
+      async getWithMetadata(key: string) {
         const object = objects[key];
-        if (!object) return null;
+        if (!object) return { value: null, metadata: null };
         return {
-          body: new Blob([object.body]).stream(),
-          httpEtag: `"etag-${key}"`,
-          httpMetadata: object.contentType ? { contentType: object.contentType } : undefined,
+          value: new Blob([object.body]).stream(),
+          metadata: object.contentType ? { contentType: object.contentType } : null,
         };
       },
-    } as unknown as R2Bucket;
+    } as unknown as KVNamespace;
   }
 
   it("serves a generated variant with immutable cache headers", async () => {
     const key = "products/baron/baron-01-1240.webp";
-    const bucket = fakeBucket({ [key]: { body: "webp-bytes", contentType: "image/webp" } });
-    const res = await serveImage(bucket, key);
+    const store = fakeStore({ [key]: { body: "webp-bytes", contentType: "image/webp" } });
+    const res = await serveImage(store, key);
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("image/webp");
     expect(res.headers.get("Cache-Control")).toBe(IMAGE_CACHE_CONTROL);
@@ -110,14 +109,14 @@ describe("image serving from R2", () => {
     expect(new TextDecoder().decode(await res.arrayBuffer())).toBe("webp-bytes");
   });
 
-  it("returns 404 for missing or invalid keys without touching R2", async () => {
-    const bucket = fakeBucket({});
+  it("returns 404 for missing or invalid keys without reading storage", async () => {
+    const store = fakeStore({});
     for (const key of [
       "products/baron/baron-01-1600.webp",
       "products/baron/../secret.webp",
       "products/baron/baron-01-800.jpg",
     ]) {
-      const res = await serveImage(bucket, key);
+      const res = await serveImage(store, key);
       expect(res.status).toBe(404);
       expect(res.headers.get("Cache-Control")).toBe("no-store");
     }
