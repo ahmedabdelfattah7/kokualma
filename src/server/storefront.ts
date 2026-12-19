@@ -25,7 +25,7 @@ async function loadCatalogue(): Promise<CatalogueSnapshot> {
   return { cachedAt: Date.now(), products };
 }
 
-export const getCachedCatalogue = unstable_cache(loadCatalogue, ["storefront-catalogue-v3"], {
+export const getCachedCatalogue = unstable_cache(loadCatalogue, ["storefront-catalogue-v4"], {
   tags: [CATALOGUE_CACHE_TAG],
   revalidate: false,
 });
