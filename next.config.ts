@@ -14,6 +14,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The round "N" badge shown only by the local dev server.
+  devIndicators: false,
   async redirects() {
     return OLD_URL_REDIRECTS;
   },
