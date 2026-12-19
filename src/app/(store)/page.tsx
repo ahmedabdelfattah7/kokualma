@@ -70,7 +70,7 @@ export default async function HomePage() {
         className="mx-auto max-w-[1280px] px-5 pt-16 sm:px-8"
       >
         <div className="reveal grid overflow-hidden rounded-2xl bg-brand text-ivory md:grid-cols-[1.2fr_1fr]">
-          <div className="self-center p-8 sm:p-16">
+          <div className="flex flex-col justify-center bg-linear-to-b from-brand from-30% to-rozella p-8 sm:p-16 md:bg-linear-to-r">
             <p className="text-xs tracking-[0.32em] text-gold uppercase">Limited time</p>
             <h2 id="deals-heading" className="mt-4 text-3xl sm:text-4xl">
               KUKO ALMA Signature Deals
@@ -81,7 +81,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/shop"
-              className="mt-10 inline-block rounded-md bg-ivory px-8 py-4 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-gold"
+              className="mt-10 self-start rounded-md bg-ivory px-8 py-4 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-gold"
             >
               Grab the deal now
             </Link>
@@ -95,8 +95,9 @@ export default async function HomePage() {
               sizes="(min-width: 768px) 45vw, 100vw"
               alt="KUKO ALMA Rozela extrait de parfum"
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_29%]"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_22%]"
             />
+            <span className="absolute inset-x-0 top-0 h-10 bg-linear-to-b from-rozella to-transparent md:end-auto md:h-full md:w-28 md:bg-linear-to-r" />
           </Link>
         </div>
       </section>
