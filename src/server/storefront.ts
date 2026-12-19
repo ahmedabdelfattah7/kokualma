@@ -51,7 +51,7 @@ export function localizeProducts(products: StoreProduct[], locale: Locale): Stor
       },
       images: product.images.map((image) => ({
         ...image,
-        alt: locale === "ar" && product.nameAr ? `عطر ${name} إكستريه دو بارفان` : image.alt,
+        alt: locale === "ar" && product.nameAr ? `عطر ${name} من كوكو ألما` : image.alt,
       })),
       searchText: [product.name, product.nameAr, product.inspiredBy, product.inspiredByAr]
         .filter(Boolean)

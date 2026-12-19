@@ -29,6 +29,13 @@
       "when": 1797710055984,
       "tag": "0003_arabic_data",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797711170622,
+      "tag": "0004_arabic_simpler",
+      "breakpoints": true
     }
   ]
 }
