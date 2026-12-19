@@ -7,7 +7,16 @@ import { getSiteUrl } from "@/lib/site";
  */
 const ALLOW_AI_TRAINING = false;
 
-const PRIVATE_PATHS = ["/admin", "/api", "/cart", "/checkout", "/order"];
+const PRIVATE_PATHS = [
+  "/admin",
+  "/api",
+  "/cart",
+  "/checkout",
+  "/order",
+  "/ar/cart",
+  "/ar/checkout",
+  "/ar/order",
+];
 const AI_SEARCH_BOTS = ["OAI-SearchBot", "PerplexityBot"];
 const AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended"];
 

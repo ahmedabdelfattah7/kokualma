@@ -91,6 +91,7 @@ export const AR: Record<string, string> = {
   "Emails that receive new orders": "الإيميلات التي تستقبل الطلبات الجديدة",
   "Free shipping above (EGP)": "شحن مجاني فوق (ج.م)",
   "Vodafone Cash number": "رقم فودافون كاش",
+  "WhatsApp number": "رقم واتساب",
   "InstaPay address": "عنوان إنستاباي",
   Who: "المستخدم",
   Change: "التغيير",
@@ -121,6 +122,24 @@ export const AR: Record<string, string> = {
   "Move up": "لأعلى",
   "Move down": "لأسفل",
   Back: "رجوع",
+  "Name (English)": "الاسم (بالإنجليزية)",
+  "Name (Arabic)": "الاسم (بالعربية)",
+  "Inspired by (English)": "مستوحى من (بالإنجليزية)",
+  "Inspired by (Arabic)": "مستوحى من (بالعربية)",
+  "Top notes (English)": "المكونات العليا (بالإنجليزية)",
+  "Top notes (Arabic)": "المكونات العليا (بالعربية)",
+  "Heart notes (English)": "مكونات القلب (بالإنجليزية)",
+  "Heart notes (Arabic)": "مكونات القلب (بالعربية)",
+  "Base notes (English)": "مكونات القاعدة (بالإنجليزية)",
+  "Base notes (Arabic)": "مكونات القاعدة (بالعربية)",
+  "Description (English)": "الوصف (بالإنجليزية)",
+  "Description (Arabic)": "الوصف (بالعربية)",
+  "Empty Arabic fields show the English text in the Arabic store.":
+    "الحقول العربية الفارغة تعرض النص الإنجليزي في المتجر العربي.",
+  Spring: "الربيع",
+  Summer: "الصيف",
+  Autumn: "الخريف",
+  Winter: "الشتاء",
 };
 
 export function translator(lang: AdminLang) {

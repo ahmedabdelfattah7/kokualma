@@ -1,13 +1,16 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useLocale, useLocaleRouter, useT } from "@/components/store/locale";
 import { useRef, useState } from "react";
 import { CartLines, lineProblem } from "@/components/store/cart-lines";
 import { updateCart, useCart, useHydrated } from "@/components/store/cart-store";
+import { useCartUi } from "@/components/store/cart-ui";
+import { useStockClamp } from "@/components/store/use-stock-clamp";
 import { Turnstile } from "@/components/store/turnstile";
 import { useQuote } from "@/components/store/use-quote";
+import { pick } from "@/lib/i18n";
 import { formatEGP } from "@/lib/money";
+import { cartCount } from "@/lib/cart";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/payment";
 import { normalizeEgyptianPhone } from "@/lib/phone";
 
@@ -29,11 +32,14 @@ export function CheckoutForm({
   methods,
   turnstileSiteKey,
 }: {
-  governorates: { name: string; deliverable: boolean }[];
+  governorates: { name: string; nameAr: string | null; deliverable: boolean }[];
   methods: PaymentMethod[];
   turnstileSiteKey: string | null;
 }) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const t = useT();
+  const locale = useLocale();
+  const money = (value: number) => formatEGP(value, locale);
   const items = useCart();
   const hydrated = useHydrated();
   const [customer, setCustomer] = useState(EMPTY);
@@ -53,22 +59,30 @@ export function CheckoutForm({
     loading,
     refresh,
   } = useQuote(items, customer.governorate, couponCode);
+  const { stockNotice } = useCartUi();
+  useStockClamp(quote);
 
   if (!hydrated || placed) {
-    return <p className="mt-10 text-center text-muted">{placed ? "Order placed…" : "Loading…"}</p>;
+    return (
+      <p className="mt-10 text-center text-muted">{placed ? t("Order placed…") : t("Loading…")}</p>
+    );
   }
   if (items.length === 0) {
     return (
       <p className="mt-10 text-center text-muted">
-        Your cart is empty.{" "}
+        {t("Your cart is empty.")}{" "}
         <Link href="/shop" className="underline">
-          Shop all fragrances
+          {t("Shop all fragrances")}
         </Link>
       </p>
     );
   }
 
-  const blocked = !quote || quote.lines.some((line) => lineProblem(line));
+  const itemCount = cartCount(items);
+  const blocked = !quote || quote.lines.some((line) => lineProblem(line, t));
+  // With no governorate chosen the button stays usable, so the browser points at the empty field.
+  const disabled =
+    submitting || blocked || loading || (quote?.total == null && Boolean(customer.governorate));
   const zoneMissing = Boolean(customer.governorate) && !loading && quote?.shippingFee == null;
 
   const set = (name: keyof typeof EMPTY) => ({
@@ -123,9 +137,11 @@ export function CheckoutForm({
         router.push(`/order/${result.publicToken}`);
         return;
       }
-      const fields = result.error?.fields?.map((item) => item.path.split(".").pop()).join(", ");
+      const fields = result.error?.fields
+        ?.map((item) => t(item.path.split(".").pop() ?? ""))
+        .join("، ");
       setError(
-        `${result.error?.message ?? "We could not place your order."}${fields ? ` (${fields})` : ""}`,
+        `${t(result.error?.message ?? "We could not place your order.")}${fields ? ` (${fields})` : ""}`,
       );
       refresh();
     } catch {
@@ -137,19 +153,42 @@ export function CheckoutForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+    <form
+      id="checkout-form"
+      onSubmit={submit}
+      className="mt-6 grid gap-10 pb-6 sm:mt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pb-0"
+    >
+      {quote ? (
+        <div className="rounded-2xl border border-hairline bg-surface px-4 py-3 lg:hidden">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-muted">
+              {quote.total != null ? t("Order total") : t("Subtotal")} · {itemCount}{" "}
+              {itemCount === 1 ? t("item") : t("items")}
+            </span>
+            <span className="font-display text-2xl tabular-nums">
+              {loading ? "…" : money(quote.total ?? quote.subtotal)}
+            </span>
+          </div>
+          {quote.total == null ? (
+            <p className="mt-1 text-xs text-muted">
+              {t("Delivery is added when you choose a governorate.")}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="space-y-5">
-        <h2 className="text-2xl">Delivery details</h2>
+        <h2 className="text-2xl">{t("Delivery details")}</h2>
         <label className="block text-sm">
-          Full name
+          {t("Full name")}
           <input {...set("name")} required minLength={2} maxLength={120} autoComplete="name" />
         </label>
         <label className="block text-sm">
-          Mobile number
+          {t("Mobile number")}
           <input
             {...set("phone")}
             required
             type="tel"
+            dir="ltr"
             inputMode="tel"
             maxLength={24}
             autoComplete="tel"
@@ -157,27 +196,34 @@ export function CheckoutForm({
           />
         </label>
         <label className="block text-sm">
-          Email (optional)
-          <input {...set("email")} type="email" maxLength={254} autoComplete="email" />
+          {t("Email (optional)")}
+          <input
+            {...set("email")}
+            type="email"
+            dir="ltr"
+            maxLength={254}
+            autoComplete="email"
+            spellCheck={false}
+          />
         </label>
         <label className="block text-sm">
-          Governorate
+          {t("Governorate")}
           <select {...set("governorate")} required>
-            <option value="">Choose…</option>
+            <option value="">{t("Choose…")}</option>
             {governorates.map((item) => (
               <option key={item.name} value={item.name} disabled={!item.deliverable}>
-                {item.name}
-                {item.deliverable ? "" : " (not available yet)"}
+                {pick(locale, item.name, item.nameAr)}
+                {item.deliverable ? "" : ` (${t("not available yet")})`}
               </option>
             ))}
           </select>
         </label>
         <label className="block text-sm">
-          City or area
+          {t("City or area")}
           <input {...set("city")} required maxLength={120} autoComplete="address-level2" />
         </label>
         <label className="block text-sm">
-          Street, building, floor, apartment
+          {t("Street, building, floor, apartment")}
           <textarea
             {...set("address")}
             required
@@ -188,12 +234,12 @@ export function CheckoutForm({
           />
         </label>
         <label className="block text-sm">
-          Notes (optional)
+          {t("Notes (optional)")}
           <textarea {...set("notes")} maxLength={1000} rows={2} />
         </label>
 
         <fieldset>
-          <legend className="text-2xl">Payment</legend>
+          <legend className="text-2xl">{t("Payment")}</legend>
           <div className="mt-3 space-y-2">
             {methods.map((method) => (
               <label
@@ -206,25 +252,27 @@ export function CheckoutForm({
                   checked={paymentMethod === method}
                   onChange={() => setPaymentMethod(method)}
                 />
-                <span>{PAYMENT_LABELS[method]}</span>
+                <span>{t(PAYMENT_LABELS[method])}</span>
               </label>
             ))}
           </div>
           <p className="mt-2 text-sm text-muted">
             {paymentMethod === "cod"
-              ? "Pay in cash when your order arrives."
-              : "You will see where to send the money after placing the order. We confirm it once the transfer arrives."}
+              ? t("Pay in cash when your order arrives.")
+              : t(
+                  "You will see where to send the money after placing the order. We confirm it once the transfer arrives.",
+                )}
           </p>
         </fieldset>
       </div>
 
       <div>
-        <h2 className="text-2xl">Your order</h2>
+        <h2 className="text-2xl">{t("Your order")}</h2>
         {quoteError ? (
           <p role="alert" className="mt-4">
-            {quoteError}{" "}
+            {t(quoteError)}{" "}
             <button type="button" onClick={refresh} className="underline">
-              Try again
+              {t("Try again")}
             </button>
           </p>
         ) : null}
@@ -233,9 +281,14 @@ export function CheckoutForm({
             <div className="mt-4">
               <CartLines lines={quote.lines} />
             </div>
+            {stockNotice ? (
+              <p role="status" className="mt-3 rounded-lg bg-canvas px-4 py-3 text-sm">
+                {t(stockNotice)}
+              </p>
+            ) : null}
             <div className="mt-4 flex gap-2">
               <label className="flex-1 text-sm">
-                <span className="sr-only">Discount code</span>
+                <span className="sr-only">{t("Discount code")}</span>
                 <input
                   value={codeInput}
                   onChange={(event) => setCodeInput(event.target.value)}
@@ -244,54 +297,61 @@ export function CheckoutForm({
                     event.preventDefault();
                     setCouponCode(codeInput.trim().toUpperCase());
                   }}
+                  name="coupon"
+                  autoComplete="off"
+                  spellCheck={false}
                   maxLength={40}
-                  placeholder="Discount code"
+                  placeholder={t("Discount code…")}
                   className={`${field} mt-0`}
                 />
               </label>
               <button
                 type="button"
                 onClick={() => setCouponCode(codeInput.trim().toUpperCase())}
-                className="rounded-lg border border-ink px-5 text-xs font-semibold tracking-[0.14em] uppercase"
+                className="min-h-12 rounded-lg border border-brand px-5 text-brand text-xs font-semibold tracking-[0.14em] uppercase"
               >
-                Apply
+                {t("Apply")}
               </button>
             </div>
             {quote.coupon ? (
               <p className="mt-2 text-sm" aria-live="polite">
-                {quote.coupon.applied ? `Code ${quote.coupon.code} applied.` : quote.coupon.message}
+                {quote.coupon.applied
+                  ? t("Code {code} applied.", { code: quote.coupon.code })
+                  : t(quote.coupon.message ?? "")}
               </p>
             ) : null}
             <dl className="mt-5 space-y-2">
               <div className="flex justify-between">
-                <dt>Subtotal</dt>
-                <dd>{formatEGP(quote.subtotal)}</dd>
+                <dt>{t("Subtotal")}</dt>
+                <dd>{money(quote.subtotal)}</dd>
               </div>
               {quote.discountTotal > 0 ? (
                 <div className="flex justify-between">
-                  <dt>Discount</dt>
-                  <dd>−{formatEGP(quote.discountTotal)}</dd>
+                  <dt>{t("Discount")}</dt>
+                  <dd>−{money(quote.discountTotal)}</dd>
                 </div>
               ) : null}
               <div className="flex justify-between">
-                <dt>Delivery</dt>
+                <dt>{t("Delivery")}</dt>
                 <dd>
                   {quote.shippingFee == null
-                    ? "Choose a governorate"
+                    ? t("Choose a governorate")
                     : quote.shippingFee === 0
-                      ? "Free"
-                      : formatEGP(quote.shippingFee)}
+                      ? t("Free")
+                      : money(quote.shippingFee)}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-hairline pt-3 text-xl">
-                <dt>Total</dt>
-                <dd>{quote.total == null || loading ? "—" : formatEGP(quote.total)}</dd>
+                <dt>{t("Total")}</dt>
+                <dd>{quote.total == null || loading ? "—" : money(quote.total)}</dd>
               </div>
             </dl>
           </>
         ) : null}
         {zoneMissing ? (
-          <p className="mt-3 text-sm text-red-700">We cannot deliver to this governorate yet.</p>
+          <p className="mt-3 text-sm text-red-700">
+            {t("We cannot deliver to this governorate yet.")}
+          </p>
         ) : null}
         {turnstileSiteKey ? (
           <div className="mt-5">
@@ -300,16 +360,36 @@ export function CheckoutForm({
         ) : null}
         {error ? (
           <p role="alert" className="mt-5 text-sm text-red-700">
-            {error}
+            {t(error)}
           </p>
         ) : null}
         <button
           type="submit"
-          disabled={submitting || blocked || loading || quote?.total == null}
-          className="mt-5 w-full rounded-full bg-ink px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disabled}
+          className="mt-5 hidden min-h-14 w-full items-center justify-center rounded-full bg-brand px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
         >
-          {submitting ? "Placing order…" : "Place order"}
+          {submitting ? t("Placing order…") : t("Place order")}
         </button>
+      </div>
+
+      <div className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-4">
+          <div className="min-w-0">
+            <p className="text-[0.65rem] tracking-[0.16em] text-muted uppercase">
+              {quote?.total != null ? t("Total") : t("Subtotal")}
+            </p>
+            <p className="font-display text-xl leading-tight tabular-nums">
+              {!quote || loading ? "…" : money(quote.total ?? quote.subtotal)}
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={disabled}
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-brand px-6 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? t("Placing order…") : t("Place order")}
+          </button>
+        </div>
       </div>
     </form>
   );

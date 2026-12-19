@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-17
 
+## 2026-12-19: Arabic and English (branch `localization`)
+
+- Shop in English at the usual addresses and Arabic under `/ar` (right to left), with a two-part language switch in the header. Static pages for both; `/en/...` redirects to the plain address.
+- Database: `name_ar` (categories, products), `inspired_by_ar`, `description_ar`, `notes_*_ar`, `governorate_ar`. Migration `0002` adds them; `0003` fills empty ones for existing databases. The seed includes them.
+- Dashboard: English and Arabic fields for products and categories; Arabic names shown when the dashboard is in Arabic.
+- Fonts for Arabic: El Messiri (headings), Tajawal (text).
+- Not translated: order and contact emails; the "Inspired by" brand names; image files and videos; the store name.
+- Deployed to staging 2026-12-19 (migrations 0002 to 0005 applied there, database backed up first).
+- Fixed: shop pages are no longer prerendered at build (the build only sees the developer machine's database). Each renders on first visit from the environment's database, then is cached; the deploy scripts drop build-cached data.
+- TODO(owner): review all Arabic wording, especially product descriptions and the policy pages.
+
 ## Current phase
 
 **Phase 2 — Storefront design: in progress, NOT complete, work stopped (2026-12-17).** The owner paused this session's front-end work and handed the front end to another Claude session. Only the first slice was built locally: one product card, the `/product/[slug]` page, page-level caching and the image serving route. No owner screenshot approval, no staging deploy, no Lighthouse run. Phase 0 staging deploy + CPU metrics and Phase 1 staging seed/upload remain blocked on owner preflight (see Blockers).
@@ -301,3 +312,49 @@ Route (app)
 - Cache interception on, checkout page static with `/api/checkout/options`. Staging CPU medians: pages 4-7 ms (was 6-118). Order API calls remain 11-110 ms, above the free 10 ms limit.
 - Prerendered pages are built from the local database: after every deploy, call `POST /api/prototype/revalidate` with `REVALIDATE_TOKEN`, or visitors see local prices and stock.
 - Touch devices: press animations, 16px form fields. Checked in emulated 375px only, not on a real phone.
+
+## 2026-12-19: UI/UX upgrade, Phase 1 (mobile buying path), local only, not deployed
+
+- Done: sticky product bar (appears 250ms after the main buttons scroll out, hides at the footer), "✓ Added" button fade (300ms), cart badge pop, bottom-sheet cart preview (350ms, Checkout / Continue shopping), phone bottom navigation (Home, Shop, Search, Cart + badge, WhatsApp), sticky checkout bar with total and order total at the top of the form on phones, hidden while the keyboard is open (`.dock` bars via `data-keyboard`), −/+ steppers replacing the cart dropdown, 44px tap targets, safe-area insets (`viewport-fit=cover`).
+- Over-stock fix: the quote now returns `maxQty` per line; the cart is lowered (never raised) to stock with a visible message, and add-to-cart/steppers stop at stock. Subtotal is never shown as 0 while lines settle; Checkout stays visible (disabled with a reason only for sold-out/removed items).
+- New setting `whatsapp_number` (Settings page, `GET /api/store-info`, cached 5 minutes). The WhatsApp item stays hidden until it is set. TODO(owner): the store WhatsApp number.
+- Stock numbers now reach the browser as `maxQty` props (the page already exposed stock through JSON-LD availability only as in/out).
+- Not verified: real phones (checked in emulated 390 and 360 px in Chrome only), keyboard hiding on real iOS/Android, `pnpm test:e2e` (Playwright browsers not installed), Lighthouse, Worker CPU of the new `/api/store-info` call (one small D1 read per visit, browser-cached 5 minutes). `pnpm format:check` fails only on untracked `.agents/` and `.claude/` skill files, not on project files.
+
+## 2026-12-19: UI/UX Phase 2 (Safari check, audit fixes, light motion), local only
+
+- iOS Simulator (iPhone 17 Pro, Safari): Phase 1 checked. Bars clear the home indicator, sheet opens, sticky buy bar sits above the nav, checkout bar hides when the keyboard is up. Not a physical phone.
+- Audit fixes: sheet `overscroll-behavior: contain`, `scroll-padding-bottom` so bars never cover keyboard focus, `name`/autocomplete on coupon and search fields, `translate="no"` on the brand, balanced heading wrap, `theme-color`, breadcrumb tap-target spacing.
+- Motion: first six shop cards rise in (opacity/translate, staggered 70ms); product description, notes and season sections reveal on scroll (existing CSS `reveal`, no JS, reduced-motion safe).
+- Not done: visual redesign of home/shop (the existing look was kept), performance profiling on a mid-range Android, e2e.
+
+## 2026-12-19: UI/UX Phase 3 (mobile video rule, regression fix, remaining pages), local only
+
+- Hard rule fixed: category pages no longer autoplay (or even download) their 6-10 MB hero videos on phones. Phones show the poster with a Play button; the video is fetched only on tap. Desktop still autoplays unless reduced motion or data saver. Checked: no `.mp4` request at 390 px; poster verified in iOS Safari.
+- Regression fixed: the safe-area padding added to the header and footer containers in the review fixes replaced their side padding, making `/shop/*` pages 8 px too wide. Restored with `max(normal padding, safe-area)`.
+- Checked about, questions, contact, shipping, returns, privacy at 390 px (no overflow); home, shop, categories, product, cart, checkout at 360 px (no overflow). Raised standalone links and the contact and video buttons to 44 px (inline links in paragraphs left as they are).
+- Not done: Lighthouse and Android profiling, order confirmation page at 390 px, home page redesign (kept the existing look).
+
+## 2026-12-19: brand colour trial, footer, staging deploy
+
+- Brand colour `#320107` (`--color-brand`, hover `#4d0a13`) replaces some blacks on the storefront. Owner is still trying it: its own commit, `81eb3de`, so `git revert 81eb3de` undoes it (the footer keeps `bg-brand`; change that class too).
+- Footer: centred brand block with Instagram and TikTok icons, Explore/Help side by side on phones. WhatsApp label tracking tightened so it fits at 320px.
+- Staging only: `whatsapp_number` set to the value in the owner's local settings. TODO(owner): confirm it.
+- Gates: lint, typecheck, 144 tests, build pass. `pnpm test:e2e` not run (Playwright browsers not installed).
+- Staging deploy not followed by revalidation (staging token not on this machine); local and staging prices matched, stock differed by 1 on two products.
+- Branch `backend` (API hardening, `8765296`) is not merged here and not in this deploy.
+
+## 2026-12-19: home deals photo
+
+- Primal photo (`public/home/bottle-*.webp`, removed) replaced with the owner-supplied Rozela photo; the card links to `/product/rozella`. Deployed to staging. Lint, typecheck, 144 tests and build pass; e2e not run.
+- Deals card fades from the brand colour into the red of the Rozella photo (`--color-rozella`), deployed to staging.
+- Home title band now uses the near-black of the photos, which fade up into it (replaces the wine band). Deployed to staging.
+- Brand colour brightened to `#7d0b1b` (hover `#9b1024`), taken from the red in the Rozella photo, replacing `#320107` at the owner's request. Small text on it raised to 75% ivory for contrast. Deployed to staging.
+
+## 2026-12-19: production preparation (branch `production-prep`, not deployed, not pushed)
+
+- Merged `backend` (API hardening). Fixed a bug it carried: its 64 KiB body limit also covered `/api/admin/*` and rejected photo uploads. Admin now has a 5 MiB limit (test added). The `backend` branch itself still has the bug.
+- `env.production` added to `wrangler.jsonc` with placeholder ids. No Cloudflare resource created.
+- `pnpm db:seed:production` (refuses unless empty; inserts only; stock 0) and `pnpm images:upload:production`; both need `--confirm kukoalma-production` and real ids.
+- Verified locally: tests, lint, typecheck, OpenNext build, `wrangler deploy --env production --dry-run`, seed rehearsal (second run refused). Nothing run against remote D1/KV; e2e not run.
+- Commands for launch day: HANDOVER.md, "Production commands". Launch and domain cutover need the owner's separate written approval.

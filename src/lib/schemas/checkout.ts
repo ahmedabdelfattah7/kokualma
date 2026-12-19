@@ -45,6 +45,8 @@ export const checkoutRequestSchema = z.object({
 export const cartQuoteRequestSchema = z.object({
   items: z.array(checkoutItemSchema).min(1).max(MAX_DISTINCT_LINES),
   governorate: z.string().trim().max(80).optional(),
+  /** Language for product names and messages in the reply. */
+  locale: z.enum(["en", "ar"]).optional(),
   couponCode: z
     .string()
     .trim()

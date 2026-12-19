@@ -112,6 +112,12 @@ describe("quoteCart", () => {
       ["ok", "insufficient", "sold_out", "unavailable"].sort(),
     );
     expect(quote).toMatchObject({ subtotal: 120000, shippingFee: null, total: null });
+    const byStatus = Object.fromEntries(quote.lines.map((line) => [line.status, line]));
+    // Over-stock line reports what can be ordered, so the cart can be lowered to it.
+    expect(byStatus.insufficient).toMatchObject({ available: expect.any(Number) });
+    expect(byStatus.insufficient?.maxQty).toBe(byStatus.insufficient?.available);
+    expect(byStatus.sold_out?.maxQty).toBe(0);
+    expect(byStatus.unavailable?.maxQty).toBe(0);
   });
 
   it("gives no total for a governorate without a fee", async () => {

@@ -16,6 +16,8 @@ export interface JsonLdProductInput {
   stock: number;
   images: JsonLdImage[];
   siteUrl: string;
+  /** Address of the page in its language; defaults to the English one. */
+  path?: string;
 }
 
 function schemaPrice(piasters: number): string {
@@ -24,7 +26,7 @@ function schemaPrice(piasters: number): string {
 
 /** Product structured data for the product page (schema.org Product + Offer). */
 export function buildProductJsonLd(input: JsonLdProductInput): string {
-  const url = `${input.siteUrl}/product/${input.slug}`;
+  const url = `${input.siteUrl}${input.path ?? `/product/${input.slug}`}`;
   const data = {
     "@context": "https://schema.org",
     "@type": "Product",

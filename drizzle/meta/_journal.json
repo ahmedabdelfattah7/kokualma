@@ -15,6 +15,34 @@
       "when": 1797534822598,
       "tag": "0001_lazy_overlord",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797710055263,
+      "tag": "0002_arabic_columns",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797710055984,
+      "tag": "0003_arabic_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797711170622,
+      "tag": "0004_arabic_simpler",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1797711354122,
+      "tag": "0005_arabic_women",
+      "breakpoints": true
     }
   ]
 }

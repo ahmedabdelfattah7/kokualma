@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { getDb } from "@/db";
 import { loadCatalogueFromDb, type StoreProduct } from "@/db/queries/storefront";
+import { pick, type Locale } from "@/lib/i18n";
 
 /**
  * Cached catalogue snapshot shared by every storefront page.
@@ -24,13 +25,40 @@ async function loadCatalogue(): Promise<CatalogueSnapshot> {
   return { cachedAt: Date.now(), products };
 }
 
-export const getCachedCatalogue = unstable_cache(loadCatalogue, ["storefront-catalogue-v2"], {
+export const getCachedCatalogue = unstable_cache(loadCatalogue, ["storefront-catalogue-v4"], {
   tags: [CATALOGUE_CACHE_TAG],
   revalidate: false,
 });
 
 /** Request-level dedupe on top of the cross-request data cache. */
 export const getCatalogue = cache(getCachedCatalogue);
+
+/** The catalogue with every text in the page's language (English where no Arabic). */
+export function localizeProducts(products: StoreProduct[], locale: Locale): StoreProduct[] {
+  return products.map((product) => {
+    const name = pick(locale, product.name, product.nameAr);
+    return {
+      ...product,
+      name,
+      inspiredBy: pick(locale, product.inspiredBy, product.inspiredByAr),
+      description: pick(locale, product.description, product.descriptionAr),
+      notesTop: pick(locale, product.notesTop, product.notesTopAr),
+      notesHeart: pick(locale, product.notesHeart, product.notesHeartAr),
+      notesBase: pick(locale, product.notesBase, product.notesBaseAr),
+      category: {
+        ...product.category,
+        name: pick(locale, product.category.name, product.category.nameAr),
+      },
+      images: product.images.map((image) => ({
+        ...image,
+        alt: locale === "ar" && product.nameAr ? `عطر ${name} من كوكو ألما` : image.alt,
+      })),
+      searchText: [product.name, product.nameAr, product.inspiredBy, product.inspiredByAr]
+        .filter(Boolean)
+        .join(" "),
+    };
+  });
+}
 
 export function relatedProducts(
   products: StoreProduct[],

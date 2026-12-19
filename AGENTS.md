@@ -41,7 +41,7 @@ Local D1/KV state lives in `.wrangler/state`. `.dev.vars` is git-ignored; commit
 ## Repository layout
 
 ```
-src/app/(store)/     storefront (Server Components read D1 through src/db)
+src/app/[locale]/    storefront in English (/) and Arabic (/ar); wording in src/lib/store-i18n.ts
 src/app/admin/       dashboard (Phase 4+)
 src/app/api/         Hono mount
 src/server/          routes, services (checkout, orders), auth, email
@@ -60,7 +60,7 @@ tests/               unit + db (workerd) tests; tests/e2e for Playwright
 - Zod validates every input with length limits. API errors are `{ "error": { "code", "message" } }`; no stack traces to clients.
 - Server Components read D1 directly through `src/db`. All writes go through Hono.
 - Logs contain no customer data beyond the order number.
-- Use logical CSS properties for future RTL. Honour `prefers-reduced-motion`.
+- Every shop phrase goes through `t()` with an Arabic entry (a test enforces it); database text has optional `*_ar` columns with English fallback. Use logical CSS properties (RTL). Honour `prefers-reduced-motion`.
 - Never use `proxy.ts`/middleware for auth. Admin auth is checked in layout, server code and Hono middleware.
 - No secrets in code, chat, logs, screenshots or reports.
 - Catalogue source of truth: `data/catalogue-export.json` (owner export) + plan §5 reviewed list. `data/generated/` is git-ignored and rebuilt by `pnpm catalogue:build` / `pnpm images:build`. Image processing (`sharp`) runs on the developer machine only, never in the Worker; image keys are `products/<slug>/<slug>-NN-<width>.webp`. Variants never upscale: 400 and 800 px where the original is wider, plus the original's real width as the largest variant (`src/lib/images.ts` is the single source of variant widths).

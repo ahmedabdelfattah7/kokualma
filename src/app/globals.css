@@ -14,16 +14,39 @@
   --color-gold-ink: #7d5f34;
   --color-deep: #1c1611;
   --color-night: #0b0a09;
+  --color-brand: #7d0b1b;
+  --color-brand-hover: #9b1024;
+  /* Sampled from the top of the Rozella photo, so the deals card can fade into it. */
+  --color-rozella: #55060e;
   --color-ivory: #faf7f1;
   --color-taupe: #a89c8d;
 
   --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+  --font-arabic: var(--font-tajawal), var(--font-manrope), ui-sans-serif, sans-serif;
+}
+
+/* Phone bars: nav is 3.5rem; footers keep this much room so no bar covers content. */
+:root {
+  --nav-h: 3.5rem;
+  --dock-space: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --dock-space: 0px;
+  }
+}
+
+/* Bars pinned to the bottom get out of the way of the on-screen keyboard. */
+html[data-keyboard="open"] .dock {
+  visibility: hidden;
 }
 
 @layer base {
   html {
+    /* Keyboard focus is never left under the bottom bars. */
+    scroll-padding-bottom: var(--dock-space);
     color-scheme: light;
     scroll-behavior: smooth;
   }
@@ -32,7 +55,7 @@
     /* `@theme inline` does not emit these, and next/font defines its variables on body. */
     --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
     --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-    --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
+    --font-arabic: var(--font-tajawal), var(--font-manrope), ui-sans-serif, sans-serif;
 
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -47,6 +70,7 @@
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   :focus-visible {
@@ -216,13 +240,25 @@ button {
   }
 }
 
-/* Dashboard in Arabic: Arabic face, and no letter spacing (it breaks joined letters). */
-.admin-ar,
-.admin-ar h1,
-.admin-ar h2,
-.admin-ar h3 {
+/* Arabic pages: Arabic face everywhere, and no letter spacing (it breaks joined
+   letters). The Latin brand name keeps its own face. */
+html[lang="ar"] body {
   font-family: var(--font-arabic);
-  letter-spacing: normal;
+}
+
+html[lang="ar"] :is(h1, h2, h3, .font-display):not([translate="no"]) {
+  font-family: var(--font-el-messiri), var(--font-arabic);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+html[lang="ar"] *:not([translate="no"], [translate="no"] *) {
+  letter-spacing: normal !important;
+}
+
+html[lang="ar"] [translate="no"] {
+  font-family: var(--font-display);
+  letter-spacing: 0.16em;
 }
 
 /* iPhones zoom the whole page when a field with text under 16px is focused. */

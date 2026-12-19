@@ -3,6 +3,7 @@ import { asc, like, or } from "drizzle-orm";
 import { button } from "@/components/admin/api-form";
 import { input, Table } from "@/components/admin/ui";
 import { products } from "@/db/schema";
+import { pick } from "@/lib/i18n";
 import { formatEGP } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/page";
 
@@ -11,12 +12,20 @@ export default async function ProductsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const { db, t } = await requireAdmin();
+  const { db, t, lang } = await requireAdmin();
   const q = ((await searchParams).q ?? "").trim().slice(0, 40);
   const rows = await db
     .select()
     .from(products)
-    .where(q ? or(like(products.name, `%${q}%`), like(products.inspiredBy, `%${q}%`)) : undefined)
+    .where(
+      q
+        ? or(
+            like(products.name, `%${q}%`),
+            like(products.nameAr, `%${q}%`),
+            like(products.inspiredBy, `%${q}%`),
+          )
+        : undefined,
+    )
     .orderBy(asc(products.sortOrder), asc(products.name));
 
   return (
@@ -43,10 +52,10 @@ export default async function ProductsPage({
           <tr key={product.id}>
             <td>
               <Link href={`/admin/products/${product.id}`} className="font-semibold underline">
-                {product.name}
+                {pick(lang, product.name, product.nameAr)}
               </Link>
             </td>
-            <td dir="ltr">{formatEGP(product.salePrice ?? product.price)}</td>
+            <td dir="ltr">{formatEGP(product.salePrice ?? product.price, lang)}</td>
             <td>{product.stock}</td>
             <td>{product.isActive ? "✓" : "—"}</td>
           </tr>

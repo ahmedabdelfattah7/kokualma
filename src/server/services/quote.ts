@@ -2,7 +2,12 @@ import { asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "@/db";
 import { coupons, productImages, products, settings, shippingZones } from "@/db/schema";
 import { PAYMENT_SETTING_KEYS, type TransferMethod } from "@/lib/payment";
-import { mergeCheckoutItems, type CartQuoteRequest } from "@/lib/schemas/checkout";
+import {
+  MAX_QTY_PER_PRODUCT,
+  mergeCheckoutItems,
+  type CartQuoteRequest,
+} from "@/lib/schemas/checkout";
+import { pick } from "@/lib/i18n";
 import { computeTotals } from "@/lib/totals";
 
 export type CouponRow = typeof coupons.$inferSelect;
@@ -75,6 +80,8 @@ export interface QuoteLine {
   regularPrice: number;
   /** Only set when status is "insufficient". */
   available?: number;
+  /** Most the customer can order now: stock capped at the per-product limit; 0 when unavailable. */
+  maxQty: number;
   image: { r2KeyBase: string; width: number; height: number } | null;
 }
 
@@ -116,6 +123,7 @@ export async function quoteCart(
         slug: null,
         unitPrice: 0,
         regularPrice: 0,
+        maxQty: 0,
         image: null,
       };
     }
@@ -127,10 +135,11 @@ export async function quoteCart(
       productId,
       quantity,
       status,
-      name: product.name,
+      name: pick(input.locale ?? "en", product.name, product.nameAr),
       slug: product.slug,
       unitPrice: product.salePrice ?? product.price,
       regularPrice: product.price,
+      maxQty: Math.max(0, Math.min(product.stock, MAX_QTY_PER_PRODUCT)),
       ...(status === "insufficient" ? { available: product.stock } : {}),
       image: image
         ? { r2KeyBase: image.r2KeyBase, width: image.width, height: image.height }

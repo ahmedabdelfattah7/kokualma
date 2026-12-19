@@ -24,6 +24,7 @@ export default async function SettingsPage() {
       values.get("payment_vodafone_cash_number"),
     ],
     ["payment_instapay_address", "InstaPay address", values.get("payment_instapay_address")],
+    ["whatsapp_number", "WhatsApp number", values.get("whatsapp_number")],
   ] as const;
 
   return (

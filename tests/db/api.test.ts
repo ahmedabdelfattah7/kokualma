@@ -141,3 +141,48 @@ describe("API prototype", () => {
     expect(revalidateProducts).not.toHaveBeenCalled();
   });
 });
+
+describe("API hardening", () => {
+  it("rejects oversized bodies with 413", async () => {
+    const app = createApp();
+    const res = await app.fetch(
+      jsonRequest("/api/checkout", { pad: "x".repeat(70 * 1024) }),
+      testEnv(),
+    );
+    expect(res.status).toBe(413);
+    expect((await res.json()) as { error: { code: string } }).toMatchObject({
+      error: { code: "PAYLOAD_TOO_LARGE" },
+    });
+  });
+
+  it("marks API responses no-store", async () => {
+    const app = createApp();
+    const res = await app.fetch(new Request("http://localhost/api/health"), testEnv());
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("rate limits /api/cart/validate", async () => {
+    const app = createApp();
+    const limited = {
+      ...testEnv(),
+      CART_QUOTE_RATE_LIMITER: { limit: async () => ({ success: false }) },
+    } as unknown as CloudflareEnv;
+    const res = await app.fetch(
+      jsonRequest("/api/cart/validate", { items: [{ productId: "x", quantity: 1 }] }),
+      limited,
+    );
+    expect(res.status).toBe(429);
+  });
+
+  it("lets a photo-sized upload reach the admin routes", async () => {
+    const app = createApp();
+    const form = new FormData();
+    form.set("w400", new Blob([new Uint8Array(300 * 1024)]), "photo.webp");
+    const res = await app.fetch(
+      new Request("http://localhost/api/admin/products/x/images", { method: "POST", body: form }),
+      testEnv(),
+    );
+    // 403 = it got as far as the admin sign-in check, instead of being cut off as too large.
+    expect(res.status).toBe(403);
+  });
+});

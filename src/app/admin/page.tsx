@@ -5,6 +5,7 @@ import { OrderTable } from "@/components/admin/order-table";
 import { card } from "@/components/admin/ui";
 import { emailLogs, orderItems, orders, ORDER_STATUSES, products } from "@/db/schema";
 import { dailyTotals } from "@/lib/daily";
+import { pick } from "@/lib/i18n";
 import { formatEGP } from "@/lib/money";
 import { requireAdmin } from "@/server/auth/page";
 
@@ -29,7 +30,12 @@ export default async function OverviewPage() {
         .where(inArray(orders.status, statuses))
     )[0]!.total;
   const low = await db
-    .select({ id: products.id, name: products.name, stock: products.stock })
+    .select({
+      id: products.id,
+      name: products.name,
+      nameAr: products.nameAr,
+      stock: products.stock,
+    })
     .from(products)
     .where(and(eq(products.isActive, true), lte(products.stock, 3)))
     .orderBy(products.stock);
@@ -57,8 +63,13 @@ export default async function OverviewPage() {
     .groupBy(orders.status);
   const sold = sql<number>`SUM(${orderItems.quantity})`;
   const best = await db
-    .select({ name: orderItems.productNameSnapshot, units: sold })
+    .select({
+      name: orderItems.productNameSnapshot,
+      nameAr: sql<string | null>`MAX(${products.nameAr})`,
+      units: sold,
+    })
     .from(orderItems)
+    .leftJoin(products, eq(orderItems.productId, products.id))
     .innerJoin(orders, eq(orderItems.orderId, orders.id))
     .where(ne(orders.status, "cancelled"))
     .groupBy(orderItems.productNameSnapshot)
@@ -68,8 +79,8 @@ export default async function OverviewPage() {
   const stats = [
     [t("Orders today"), week.filter((o) => cairoDay.format(o.createdAt) === today).length],
     [t("Orders in 7 days"), week.length],
-    [t("Collected revenue"), formatEGP(await sum(["delivered"]))],
-    [t("Pending revenue"), formatEGP(await sum(["confirmed", "shipped"]))],
+    [t("Collected revenue"), formatEGP(await sum(["delivered"]), lang)],
+    [t("Pending revenue"), formatEGP(await sum(["confirmed", "shipped"]), lang)],
   ];
 
   return (
@@ -79,9 +90,7 @@ export default async function OverviewPage() {
         {stats.map(([label, value]) => (
           <div key={label} className={card}>
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mt-1 text-2xl" dir="ltr">
-              {value}
-            </dd>
+            <dd className="mt-1 text-2xl">{value}</dd>
           </div>
         ))}
       </dl>
@@ -97,7 +106,7 @@ export default async function OverviewPage() {
             {low.map((product) => (
               <li key={product.id}>
                 <Link href={`/admin/products/${product.id}`} className="underline">
-                  {product.name}
+                  {pick(lang, product.name, product.nameAr)}
                 </Link>
                 : {product.stock}
               </li>
@@ -115,7 +124,7 @@ export default async function OverviewPage() {
           points={days.map((d) => ({
             ...dayPoint(d.day),
             value: d.total,
-            text: formatEGP(d.total),
+            text: formatEGP(d.total, lang),
           }))}
         />
         <BarList
@@ -131,7 +140,7 @@ export default async function OverviewPage() {
           empty={t("Nothing here yet.")}
           points={best.map((row) => ({
             key: row.name,
-            label: row.name,
+            label: pick(lang, row.name, row.nameAr),
             value: row.units,
             text: String(row.units),
           }))}

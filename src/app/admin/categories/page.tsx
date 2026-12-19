@@ -9,7 +9,14 @@ export default async function CategoriesPage() {
   const { db, t } = await requireAdmin();
   const rows = await db.select().from(categories).orderBy(asc(categories.sortOrder));
   const labels = formLabels(t);
-  const blank = { id: "", name: "", slug: "", sortOrder: rows.length + 1, isActive: true };
+  const blank = {
+    id: "",
+    name: "",
+    nameAr: "",
+    slug: "",
+    sortOrder: rows.length + 1,
+    isActive: true,
+  };
 
   return (
     <>
@@ -22,9 +29,24 @@ export default async function CategoriesPage() {
             method={category.id ? "PUT" : "POST"}
             labels={labels}
           >
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field label={t("Name")}>
-                <input name="name" required defaultValue={category.name} className={input} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t("Name (English)")}>
+                <input
+                  name="name"
+                  required
+                  defaultValue={category.name}
+                  dir="ltr"
+                  className={input}
+                />
+              </Field>
+              <Field label={t("Name (Arabic)")}>
+                <input
+                  name="nameAr"
+                  defaultValue={category.nameAr ?? ""}
+                  dir="rtl"
+                  lang="ar"
+                  className={input}
+                />
               </Field>
               <Field label={t("Link name (English)")}>
                 <input

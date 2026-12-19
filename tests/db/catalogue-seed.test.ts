@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import { env } from "cloudflare:test";
 import rawExport from "../../data/catalogue-export.json";
-import { buildSeedStatements, normalizeCatalogue, type RawCatalogueExport } from "@/lib/catalogue";
+import {
+  buildProductionSeedStatements,
+  buildSeedStatements,
+  normalizeCatalogue,
+  PRODUCTION_SEED_TABLES,
+  type RawCatalogueExport,
+} from "@/lib/catalogue";
 import { createDb } from "@/db";
 import {
   categories,
@@ -115,5 +121,44 @@ describe("Phase 1 catalogue seed SQL on D1", () => {
     expect(await db.select({ id: productImages.id }).from(productImages)).toHaveLength(40);
     expect(await db.select({ id: shippingZones.id }).from(shippingZones)).toHaveLength(27);
     expect(await db.select({ id: categories.id }).from(categories)).toHaveLength(3);
+  });
+});
+
+describe("production seed", () => {
+  const statements = buildProductionSeedStatements(catalogue);
+  const run = () => env.DB.batch(statements.map((statement) => env.DB.prepare(statement)));
+  const empty = async () => {
+    // Children before parents, for the foreign keys.
+    const order = ["order_items", "email_logs", "orders", "product_images", "products"];
+    const rest = PRODUCTION_SEED_TABLES.filter((t) => !order.includes(t));
+    for (const table of [...order, ...rest]) await env.DB.prepare(`DELETE FROM ${table}`).run();
+  };
+
+  it("never deletes", () => {
+    expect(statements.some((s) => /\bDELETE\b|\bDROP\b|\bUPDATE\b/i.test(s))).toBe(false);
+  });
+
+  it("fills an empty database with every product at stock 0", async () => {
+    await empty();
+    await run();
+    const rows = await createDb(env.DB).select().from(products);
+    expect(rows).toHaveLength(20);
+    expect(rows.every((p) => p.stock === 0)).toBe(true);
+  });
+
+  it("writes nothing when the database already holds a row", async () => {
+    await empty();
+    await env.DB.prepare(
+      "INSERT INTO settings (key, value, updated_at) VALUES ('x', 'y', 0)",
+    ).run();
+    await expect(run()).rejects.toThrow(/NOT NULL/);
+    expect(await createDb(env.DB).select().from(products)).toHaveLength(0);
+  });
+
+  it("checks every table in the schema except the page-cache tags", async () => {
+    const { results } = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '\\_cf\\_%' ESCAPE '\\' AND name NOT IN ('d1_migrations', 'revalidations') ORDER BY name",
+    ).all<{ name: string }>();
+    expect(results.map((r: { name: string }) => r.name)).toEqual([...PRODUCTION_SEED_TABLES]);
   });
 });

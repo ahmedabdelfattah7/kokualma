@@ -6,6 +6,11 @@ import { ORDER_STATUSES } from "@/db/schema";
 const text = (max: number) => z.string().trim().max(max);
 const required = (max: number) => text(max).min(1);
 const optionalText = (max: number) => text(max).transform((v) => v || null);
+/** Arabic text: empty clears it (the store then shows English); left out keeps it. */
+const arabic = (max: number) =>
+  text(max)
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v || null));
 const checkbox = z
   .string()
   .optional()
@@ -63,10 +68,12 @@ export const settingsSchema = z.object({
   free_shipping_threshold: optionalAmount,
   payment_vodafone_cash_number: text(30),
   payment_instapay_address: text(120),
+  whatsapp_number: text(30),
 });
 
 export const categorySchema = z.object({
   name: required(60),
+  nameAr: arabic(60),
   slug,
   sortOrder: count,
   isActive: checkbox,
@@ -77,13 +84,19 @@ const percent = z.union([z.literal("").transform(() => null), count.pipe(z.numbe
 export const productSchema = z
   .object({
     name: required(80),
+    nameAr: arabic(80),
     slug,
     categoryId: required(64),
     inspiredBy: text(120),
+    inspiredByAr: arabic(120),
     description: text(4000),
+    descriptionAr: arabic(4000),
     notesTop: optionalText(300),
     notesHeart: optionalText(300),
     notesBase: optionalText(300),
+    notesTopAr: arabic(300),
+    notesHeartAr: arabic(300),
+    notesBaseAr: arabic(300),
     sizeMl: optionalCount,
     price: amount.pipe(z.number().positive()),
     salePrice: optionalAmount,

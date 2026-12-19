@@ -385,6 +385,8 @@ export async function placeOrder(
         "Prices changed since you reviewed your order. Please refresh and try again.",
       );
     }
+    // Log only the error text (constraint/driver message), never customer data.
+    console.error("order_batch_failed", { error: text.slice(0, 300) });
     throw new CheckoutError(
       "INTERNAL_ERROR",
       500,
