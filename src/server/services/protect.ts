@@ -7,9 +7,14 @@ function isDevEnvironment(env: CloudflareEnv): boolean {
 }
 
 /** Uses the Workers rate-limit binding when configured (keyed by client IP). */
-export async function enforceRateLimit(env: CloudflareEnv, key: string): Promise<void> {
-  if (!env.CHECKOUT_RATE_LIMITER) return;
-  const { success } = await env.CHECKOUT_RATE_LIMITER.limit({ key });
+export async function enforceRateLimit(
+  env: CloudflareEnv,
+  key: string,
+  limiter: "CHECKOUT_RATE_LIMITER" | "CART_QUOTE_RATE_LIMITER" = "CHECKOUT_RATE_LIMITER",
+): Promise<void> {
+  const binding = env[limiter];
+  if (!binding) return;
+  const { success } = await binding.limit({ key });
   if (!success) {
     throw new CheckoutError(
       "RATE_LIMITED",
