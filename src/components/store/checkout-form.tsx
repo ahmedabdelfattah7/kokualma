@@ -5,9 +5,12 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { CartLines, lineProblem } from "@/components/store/cart-lines";
 import { updateCart, useCart, useHydrated } from "@/components/store/cart-store";
+import { useCartUi } from "@/components/store/cart-ui";
+import { useStockClamp } from "@/components/store/use-stock-clamp";
 import { Turnstile } from "@/components/store/turnstile";
 import { useQuote } from "@/components/store/use-quote";
 import { formatEGP } from "@/lib/money";
+import { cartCount } from "@/lib/cart";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/payment";
 import { normalizeEgyptianPhone } from "@/lib/phone";
 
@@ -53,6 +56,8 @@ export function CheckoutForm({
     loading,
     refresh,
   } = useQuote(items, customer.governorate, couponCode);
+  const { stockNotice } = useCartUi();
+  useStockClamp(quote);
 
   if (!hydrated || placed) {
     return <p className="mt-10 text-center text-muted">{placed ? "Order placed…" : "Loading…"}</p>;
@@ -68,7 +73,11 @@ export function CheckoutForm({
     );
   }
 
+  const itemCount = cartCount(items);
   const blocked = !quote || quote.lines.some((line) => lineProblem(line));
+  // With no governorate chosen the button stays usable, so the browser points at the empty field.
+  const disabled =
+    submitting || blocked || loading || (quote?.total == null && Boolean(customer.governorate));
   const zoneMissing = Boolean(customer.governorate) && !loading && quote?.shippingFee == null;
 
   const set = (name: keyof typeof EMPTY) => ({
@@ -137,7 +146,29 @@ export function CheckoutForm({
   }
 
   return (
-    <form onSubmit={submit} className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+    <form
+      id="checkout-form"
+      onSubmit={submit}
+      className="mt-6 grid gap-10 pb-6 sm:mt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pb-0"
+    >
+      {quote ? (
+        <div className="rounded-2xl border border-hairline bg-surface px-4 py-3 lg:hidden">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-sm text-muted">
+              {quote.total != null ? "Order total" : "Subtotal"} · {itemCount}{" "}
+              {itemCount === 1 ? "item" : "items"}
+            </span>
+            <span className="font-display text-2xl tabular-nums">
+              {loading ? "…" : formatEGP(quote.total ?? quote.subtotal)}
+            </span>
+          </div>
+          {quote.total == null ? (
+            <p className="mt-1 text-xs text-muted">
+              Delivery is added when you choose a governorate.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="space-y-5">
         <h2 className="text-2xl">Delivery details</h2>
         <label className="block text-sm">
@@ -233,6 +264,11 @@ export function CheckoutForm({
             <div className="mt-4">
               <CartLines lines={quote.lines} />
             </div>
+            {stockNotice ? (
+              <p role="status" className="mt-3 rounded-lg bg-canvas px-4 py-3 text-sm">
+                {stockNotice}
+              </p>
+            ) : null}
             <div className="mt-4 flex gap-2">
               <label className="flex-1 text-sm">
                 <span className="sr-only">Discount code</span>
@@ -252,7 +288,7 @@ export function CheckoutForm({
               <button
                 type="button"
                 onClick={() => setCouponCode(codeInput.trim().toUpperCase())}
-                className="rounded-lg border border-ink px-5 text-xs font-semibold tracking-[0.14em] uppercase"
+                className="min-h-12 rounded-lg border border-ink px-5 text-xs font-semibold tracking-[0.14em] uppercase"
               >
                 Apply
               </button>
@@ -305,11 +341,31 @@ export function CheckoutForm({
         ) : null}
         <button
           type="submit"
-          disabled={submitting || blocked || loading || quote?.total == null}
-          className="mt-5 w-full rounded-full bg-ink px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50"
+          disabled={disabled}
+          className="mt-5 hidden min-h-14 w-full items-center justify-center rounded-full bg-ink px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
         >
           {submitting ? "Placing order…" : "Place order"}
         </button>
+      </div>
+
+      <div className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] lg:hidden">
+        <div className="mx-auto flex max-w-lg items-center gap-4">
+          <div className="min-w-0">
+            <p className="text-[0.65rem] tracking-[0.16em] text-muted uppercase">
+              {quote?.total != null ? "Total" : "Subtotal"}
+            </p>
+            <p className="font-display text-xl leading-tight tabular-nums">
+              {!quote || loading ? "…" : formatEGP(quote.total ?? quote.subtotal)}
+            </p>
+          </div>
+          <button
+            type="submit"
+            disabled={disabled}
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-6 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? "Placing order…" : "Place order"}
+          </button>
+        </div>
       </div>
     </form>
   );

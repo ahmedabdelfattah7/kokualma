@@ -8,6 +8,7 @@ import { SeasonBars } from "@/components/store/season-bars";
 import { imageUrl } from "@/lib/images";
 import { formatEGP } from "@/lib/money";
 import { buildProductJsonLd } from "@/lib/product-jsonld";
+import { MAX_QTY_PER_PRODUCT } from "@/lib/schemas/checkout";
 import { getSiteUrl } from "@/lib/site";
 import { effectivePrice, isSoldOut, metaDescription } from "@/lib/storefront";
 import { getCachedCatalogue, getCatalogue, relatedProducts } from "@/server/storefront";
@@ -103,7 +104,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <nav aria-label="Breadcrumb" className="text-[0.7rem] tracking-[0.16em] text-muted uppercase">
         <ol className="flex flex-wrap items-center gap-2">
           <li>
-            <Link href="/" className="transition-colors hover:text-gold-ink">
+            <Link
+              href="/"
+              className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-gold-ink"
+            >
               Home
             </Link>
           </li>
@@ -111,7 +115,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <li>
             <Link
               href={`/shop/${product.category.slug}`}
-              className="transition-colors hover:text-gold-ink"
+              className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-gold-ink"
             >
               {product.category.name}
             </Link>
@@ -160,7 +164,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </p>
           {product.sizeMl ? <p className="mt-2 text-sm text-muted">{product.sizeMl} ml</p> : null}
 
-          <PurchasePanel key={product.id} productId={product.id} soldOut={soldOut} />
+          <PurchasePanel
+            key={product.id}
+            productId={product.id}
+            name={product.name}
+            price={effectivePrice(product)}
+            maxQty={Math.min(product.stock, MAX_QTY_PER_PRODUCT)}
+            image={
+              product.images[0]
+                ? {
+                    r2KeyBase: product.images[0].r2KeyBase,
+                    width: product.images[0].width,
+                    height: product.images[0].height,
+                  }
+                : null
+            }
+            soldOut={soldOut}
+          />
 
           {product.description ? (
             <section className="mt-9 border-t border-hairline pt-6">
@@ -207,7 +227,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </h2>
             <Link
               href={`/shop/${product.category.slug}`}
-              className="text-xs font-semibold tracking-[0.16em] text-gold-ink uppercase transition-colors hover:text-ink"
+              className="inline-flex min-h-11 items-center text-xs font-semibold tracking-[0.16em] text-gold-ink uppercase transition-colors hover:text-ink"
             >
               View all
             </Link>

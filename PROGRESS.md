@@ -301,3 +301,11 @@ Route (app)
 - Cache interception on, checkout page static with `/api/checkout/options`. Staging CPU medians: pages 4-7 ms (was 6-118). Order API calls remain 11-110 ms, above the free 10 ms limit.
 - Prerendered pages are built from the local database: after every deploy, call `POST /api/prototype/revalidate` with `REVALIDATE_TOKEN`, or visitors see local prices and stock.
 - Touch devices: press animations, 16px form fields. Checked in emulated 375px only, not on a real phone.
+
+## 2026-12-19: UI/UX upgrade, Phase 1 (mobile buying path), local only, not deployed
+
+- Done: sticky product bar (appears 250ms after the main buttons scroll out, hides at the footer), "✓ Added" button fade (300ms), cart badge pop, bottom-sheet cart preview (350ms, Checkout / Continue shopping), phone bottom navigation (Home, Shop, Search, Cart + badge, WhatsApp), sticky checkout bar with total and order total at the top of the form on phones, hidden while the keyboard is open (`.dock` bars via `data-keyboard`), −/+ steppers replacing the cart dropdown, 44px tap targets, safe-area insets (`viewport-fit=cover`).
+- Over-stock fix: the quote now returns `maxQty` per line; the cart is lowered (never raised) to stock with a visible message, and add-to-cart/steppers stop at stock. Subtotal is never shown as 0 while lines settle; Checkout stays visible (disabled with a reason only for sold-out/removed items).
+- New setting `whatsapp_number` (Settings page, `GET /api/store-info`, cached 5 minutes). The WhatsApp item stays hidden until it is set. TODO(owner): the store WhatsApp number.
+- Stock numbers now reach the browser as `maxQty` props (the page already exposed stock through JSON-LD availability only as in/out).
+- Not verified: real phones (checked in emulated 390 and 360 px in Chrome only), keyboard hiding on real iOS/Android, `pnpm test:e2e` (Playwright browsers not installed), Lighthouse, Worker CPU of the new `/api/store-info` call (one small D1 read per visit, browser-cached 5 minutes). `pnpm format:check` fails only on untracked `.agents/` and `.claude/` skill files, not on project files.

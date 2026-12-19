@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProductCard } from "@/components/store/product-card";
 import type { StoreProduct } from "@/db/queries/storefront";
 import { searchAndSort, type ShopSort } from "@/lib/shop";
 
-const field = "rounded-full border border-hairline bg-surface px-4 py-2 text-sm";
+const field = "min-h-11 rounded-full border border-hairline bg-surface px-4 py-2 text-sm";
 
 export function ShopGrid({ products }: { products: StoreProduct[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<ShopSort>("featured");
   const shown = searchAndSort(products, query, sort);
+  const searchField = useRef<HTMLInputElement>(null);
+
+  // The phone bar's Search button arrives as /shop#search.
+  useEffect(() => {
+    if (window.location.hash === "#search") searchField.current?.focus();
+  }, []);
 
   return (
     <>
@@ -18,6 +24,8 @@ export function ShopGrid({ products }: { products: StoreProduct[] }) {
         <label>
           <span className="sr-only">Search by name or inspiration</span>
           <input
+            ref={searchField}
+            id="shop-search"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}

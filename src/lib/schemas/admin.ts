@@ -63,6 +63,7 @@ export const settingsSchema = z.object({
   free_shipping_threshold: optionalAmount,
   payment_vodafone_cash_number: text(30),
   payment_instapay_address: text(120),
+  whatsapp_number: text(30),
 });
 
 export const categorySchema = z.object({

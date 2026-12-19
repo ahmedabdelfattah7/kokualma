@@ -37,11 +37,36 @@ export function parseCart(raw: string | null): CartItem[] {
   }
 }
 
-export function addToCart(items: CartItem[], productId: string, quantity = 1): CartItem[] {
+/** `max` is the most the shop can supply (stock); the cart never goes above it. */
+export function addToCart(
+  items: CartItem[],
+  productId: string,
+  quantity = 1,
+  max: number = MAX_QTY_PER_PRODUCT,
+): CartItem[] {
+  const limit = Math.max(1, Math.min(max, MAX_QTY_PER_PRODUCT));
   const existing = items.find((item) => item.productId === productId);
-  if (existing) return setQuantity(items, productId, existing.quantity + quantity);
+  if (existing) {
+    return setQuantity(items, productId, Math.min(existing.quantity + quantity, limit));
+  }
   if (items.length >= MAX_DISTINCT_LINES) return items;
-  return [...items, { productId, quantity: clamp(quantity) }];
+  return [...items, { productId, quantity: Math.min(clamp(quantity), limit) }];
+}
+
+/** How many more of this product fit in the cart. */
+export function roomLeft(items: CartItem[], productId: string, max: number): number {
+  const have = items.find((item) => item.productId === productId)?.quantity ?? 0;
+  return Math.max(0, Math.min(max, MAX_QTY_PER_PRODUCT) - have);
+}
+
+/** Lowers (never raises) quantities to what the shop says it can supply. */
+export function clampToStock(items: CartItem[], limits: Map<string, number>): CartItem[] {
+  return items.map((item) => {
+    const limit = limits.get(item.productId);
+    return limit != null && item.quantity > limit
+      ? { productId: item.productId, quantity: Math.max(1, limit) }
+      : item;
+  });
 }
 
 export function setQuantity(items: CartItem[], productId: string, quantity: number): CartItem[] {

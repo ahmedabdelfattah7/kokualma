@@ -1,0 +1,43 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { announceAdded, type AddedItem } from "@/components/store/cart-ui";
+import { updateCart, useCart } from "@/components/store/cart-store";
+import { addToCart, roomLeft } from "@/lib/cart";
+
+export interface AddTarget extends AddedItem {
+  /** Most that can be ordered: stock capped at the per-product limit. */
+  maxQty: number;
+}
+
+/** Adds to the cart without ever going above stock, and says so when it had to stop. */
+export function useAddToCart(target: AddTarget) {
+  const items = useCart();
+  const [added, setAdded] = useState(false);
+  const [limit, setLimit] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const room = roomLeft(items, target.productId, target.maxQty);
+
+  function add(quantity = 1): boolean {
+    if (room === 0) {
+      setLimit(
+        target.maxQty < 10
+          ? `Only ${target.maxQty} available, and they are already in your cart.`
+          : "You have the most you can order in your cart.",
+      );
+      return false;
+    }
+    const count = Math.min(quantity, room);
+    setLimit(count < quantity ? `Only ${target.maxQty} available. We added ${count}.` : null);
+    updateCart((current) => addToCart(current, target.productId, count, target.maxQty));
+    announceAdded({ productId: target.productId, name: target.name, image: target.image });
+    setAdded(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setAdded(false), 1800);
+    return true;
+  }
+
+  return { add, added, limit, room, inCart: items.some((i) => i.productId === target.productId) };
+}

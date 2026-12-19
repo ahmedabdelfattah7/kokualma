@@ -33,12 +33,12 @@ export function NewsletterForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Your email"
-          className="min-w-0 flex-1 rounded-full border border-ivory/30 bg-transparent px-4 py-2.5 text-sm"
+          className="min-w-0 flex-1 min-h-11 rounded-full border border-ivory/30 bg-transparent px-4 py-2.5 text-sm"
         />
         <button
           type="submit"
           disabled={status === "sending"}
-          className="rounded-full bg-ivory px-5 text-xs font-semibold tracking-[0.14em] text-ink uppercase"
+          className="min-h-11 rounded-full bg-ivory px-5 text-xs font-semibold tracking-[0.14em] text-ink uppercase"
         >
           Join
         </button>

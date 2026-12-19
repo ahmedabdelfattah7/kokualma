@@ -1,0 +1,156 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CartBadge } from "@/components/store/cart-badge";
+import { useCart } from "@/components/store/cart-store";
+import { cartCount } from "@/lib/cart";
+
+const MESSAGE = "Hello KUKO ALMA, I have a question about your fragrances.";
+
+const icon = {
+  width: 22,
+  height: 22,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.5,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+} as const;
+
+const Icons = {
+  home: (
+    <svg {...icon}>
+      <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z" />
+    </svg>
+  ),
+  shop: (
+    <svg {...icon}>
+      <path d="M10 3h4v3h-4zM9 6h6l1 3v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z" />
+    </svg>
+  ),
+  search: (
+    <svg {...icon}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </svg>
+  ),
+  cart: (
+    <svg {...icon}>
+      <path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" />
+    </svg>
+  ),
+  whatsapp: (
+    <svg {...icon}>
+      <path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z" />
+      <path d="M9.2 8.8c.3 2.6 2.4 4.6 5 5l1-1.2-1.8-.9-.7.6a3.3 3.3 0 0 1-1.6-1.6l.6-.7-.9-1.8z" />
+    </svg>
+  ),
+};
+
+const item =
+  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.625rem] font-semibold tracking-[0.14em] uppercase transition-[color,opacity] active:opacity-60";
+
+/** Phone navigation: Home, Shop, Search, Cart, WhatsApp. Hidden on desktop and at checkout. */
+export function BottomNav() {
+  const pathname = usePathname();
+  const count = cartCount(useCart());
+  const [whatsapp, setWhatsapp] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/store-info", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data: { whatsapp?: string | null } | null) => setWhatsapp(data?.whatsapp ?? null))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  if (pathname === "/checkout") return null;
+
+  const here = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  const tone = (active: boolean) => (active ? "text-gold-ink" : "text-ink/70");
+  const shopActive = here("/shop") || here("/product");
+
+  return (
+    <nav
+      aria-label="Quick navigation"
+      className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      <ul className={`mx-auto grid max-w-lg ${whatsapp ? "grid-cols-5" : "grid-cols-4"}`}>
+        <li>
+          <Link
+            href="/"
+            aria-current={here("/") ? "page" : undefined}
+            className={`${item} ${tone(here("/"))}`}
+          >
+            {Icons.home}
+            Home
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/shop"
+            aria-current={pathname === "/shop" ? "page" : undefined}
+            className={`${item} ${tone(shopActive)}`}
+          >
+            {Icons.shop}
+            Shop
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/shop#search"
+            onClick={(event) => {
+              const field = document.getElementById("shop-search");
+              if (!field) return;
+              event.preventDefault();
+              field.scrollIntoView({ block: "center" });
+              field.focus();
+            }}
+            className={`${item} ${tone(false)}`}
+          >
+            {Icons.search}
+            Search
+          </Link>
+        </li>
+        <li>
+          <Link
+            href="/cart"
+            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
+            aria-current={here("/cart") ? "page" : undefined}
+            className={`${item} ${tone(here("/cart"))}`}
+          >
+            <span className="relative">
+              {Icons.cart}
+              {count > 0 ? (
+                <CartBadge
+                  count={count}
+                  className="absolute -end-2.5 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gold-ink px-1 text-[0.5625rem] leading-none tracking-normal text-ivory"
+                />
+              ) : null}
+            </span>
+            Cart
+          </Link>
+        </li>
+        {whatsapp ? (
+          <li>
+            <a
+              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(MESSAGE)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${item} ${tone(false)}`}
+            >
+              {Icons.whatsapp}
+              WhatsApp
+            </a>
+          </li>
+        ) : null}
+      </ul>
+    </nav>
+  );
+}

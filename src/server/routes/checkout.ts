@@ -3,11 +3,12 @@ import { shippingZones } from "@/db/schema";
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "@/db";
+import { normalizeEgyptianPhone } from "@/lib/phone";
 import { cartQuoteRequestSchema, checkoutRequestSchema } from "@/lib/schemas/checkout";
 import { sendOrderEmails } from "../email";
 import { CheckoutError, placeOrder } from "../services/checkout";
 import { enforceRateLimit, verifyTurnstile } from "../services/protect";
-import { quoteCart, readTransferDestinations } from "../services/quote";
+import { quoteCart, readSetting, readTransferDestinations } from "../services/quote";
 
 export type AppEnv = { Bindings: CloudflareEnv };
 
@@ -40,6 +41,15 @@ export function createApiRoutes(deps: RouteDeps = {}) {
       })),
       methods: ["cod", ...Object.keys(transfers)],
     });
+  });
+
+  /** Public contact details for the phone navigation bar. Null until the owner sets them. */
+  apiRoutes.get("/store-info", async (c) => {
+    const raw = await readSetting(createDb(c.env.DB), "whatsapp_number");
+    const phone = raw ? normalizeEgyptianPhone(raw) : null;
+    const digits = phone ? phone.slice(1) : (raw?.replace(/\D/g, "") ?? "");
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json({ whatsapp: digits.length >= 8 ? digits : null });
   });
 
   const invalidJson = {

@@ -4,6 +4,7 @@ import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import type { StoreProduct } from "@/db/queries/storefront";
 import { fallbackImageWidth, imageSrcSet, imageUrl } from "@/lib/images";
 import { formatEGP } from "@/lib/money";
+import { MAX_QTY_PER_PRODUCT } from "@/lib/schemas/checkout";
 import { effectivePrice, isSoldOut } from "@/lib/storefront";
 
 export interface ProductCardProps {
@@ -92,7 +93,10 @@ export function ProductCard({
 
       <div className="mt-3 flex flex-1 flex-col">
         <Heading className="font-display text-lg leading-snug sm:text-xl">
-          <Link href={productHref} className="transition-colors hover:text-gold-ink">
+          <Link
+            href={productHref}
+            className="-my-2.5 inline-block min-w-11 py-2.5 transition-colors hover:text-gold-ink"
+          >
             {product.name}
           </Link>
         </Heading>
@@ -112,12 +116,21 @@ export function ProductCard({
             <button
               type="button"
               disabled
-              className="w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase"
+              className="min-h-11 w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase"
             >
               Sold out
             </button>
           ) : (
-            <AddToCartButton productId={product.id} name={product.name} />
+            <AddToCartButton
+              productId={product.id}
+              name={product.name}
+              maxQty={Math.min(product.stock, MAX_QTY_PER_PRODUCT)}
+              image={
+                primary
+                  ? { r2KeyBase: primary.r2KeyBase, width: primary.width, height: primary.height }
+                  : null
+              }
+            />
           )}
         </div>
       </div>

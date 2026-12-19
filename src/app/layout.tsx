@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { fontArabic, fontDisplay, fontSans } from "./fonts";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+// `cover` lets the phone bars use the safe-area insets (iPhone home indicator).
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

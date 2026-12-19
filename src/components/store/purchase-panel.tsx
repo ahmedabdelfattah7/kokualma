@@ -2,86 +2,110 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { updateCart, useCart } from "@/components/store/cart-store";
-import { addToCart } from "@/lib/cart";
-import { MAX_QTY_PER_PRODUCT } from "@/lib/schemas/checkout";
+import { useEffect, useRef, useState } from "react";
+import { AddButton } from "@/components/store/add-button";
+import { QuantityStepper } from "@/components/store/quantity-stepper";
+import { useAddToCart, type AddTarget } from "@/components/store/use-add-to-cart";
+import { formatEGP } from "@/lib/money";
 
-const step = "flex h-11 w-10 items-center justify-center text-lg disabled:text-muted";
+interface Props extends AddTarget {
+  price: number;
+  soldOut: boolean;
+}
 
-export function PurchasePanel({ productId, soldOut }: { productId: string; soldOut: boolean }) {
+export function PurchasePanel({ soldOut, price, ...target }: Props) {
   const router = useRouter();
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
-  const inCart = useCart().some((item) => item.productId === productId);
+  const { add, added, limit, room, inCart } = useAddToCart(target);
+  const cta = useRef<HTMLDivElement>(null);
+  const [barShown, setBarShown] = useState(false);
+
+  // The sticky bar appears once the main buttons have scrolled up out of view, and steps
+  // aside again at the footer.
+  useEffect(() => {
+    const node = cta.current;
+    if (!node) return;
+    let past = false;
+    let footerVisible = false;
+    const update = () => setBarShown(past && !footerVisible);
+    const watchCta = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      past = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      update();
+    });
+    watchCta.observe(node);
+    const footer = document.querySelector("footer");
+    const watchFooter = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      footerVisible = entry.isIntersecting;
+      update();
+    });
+    if (footer) watchFooter.observe(footer);
+    return () => {
+      watchCta.disconnect();
+      watchFooter.disconnect();
+    };
+  }, [soldOut]);
 
   if (soldOut) {
     return <p className="mt-8 text-sm text-muted">This fragrance is currently sold out.</p>;
   }
 
+  const max = Math.max(1, Math.min(target.maxQty, room || 1));
+  const shown = Math.min(quantity, max);
+
   return (
     <div className="mt-8">
-      <div className="flex items-stretch gap-3">
-        <div
-          role="group"
-          aria-label="Quantity"
-          className="flex items-center rounded-full border border-hairline bg-surface"
-        >
-          <button
-            type="button"
-            aria-label="Decrease quantity"
-            disabled={quantity <= 1}
-            onClick={() => setQuantity(quantity - 1)}
-            className={step}
-          >
-            −
-          </button>
-          <span className="w-6 text-center text-sm tabular-nums" aria-live="polite">
-            {quantity}
-          </span>
-          <button
-            type="button"
-            aria-label="Increase quantity"
-            disabled={quantity >= MAX_QTY_PER_PRODUCT}
-            onClick={() => setQuantity(quantity + 1)}
-            className={step}
-          >
-            +
-          </button>
+      <div ref={cta}>
+        <div className="flex items-stretch gap-3">
+          <QuantityStepper value={shown} max={max} label="Quantity" onChange={setQuantity} />
+          <AddButton
+            added={added}
+            name={target.name}
+            onClick={() => add(shown)}
+            className="flex-1 px-6 py-3"
+          />
         </div>
         <button
           type="button"
           onClick={() => {
-            updateCart((items) => addToCart(items, productId, quantity));
-            setAdded(true);
+            if (!inCart && !add(shown)) return;
+            router.push("/checkout");
           }}
-          className="flex-1 rounded-full bg-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep"
+          className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-canvas"
         >
-          Add to cart
+          Buy now
         </button>
       </div>
-      <button
-        type="button"
-        onClick={() => {
-          if (!inCart) updateCart((items) => addToCart(items, productId, quantity));
-          router.push("/checkout");
-        }}
-        className="mt-3 w-full rounded-full border border-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-canvas"
-      >
-        Buy now
-      </button>
       <p className="mt-3 text-center text-xs text-muted" aria-live="polite">
-        {added ? (
-          <>
-            Added to your cart.{" "}
-            <Link href="/cart" className="underline">
-              View cart
-            </Link>
-          </>
-        ) : (
-          "Cash on delivery available."
-        )}
+        {limit ??
+          (added ? (
+            <>
+              Added to your cart.{" "}
+              <Link href="/cart" className="underline">
+                View cart
+              </Link>
+            </>
+          ) : (
+            "Cash on delivery available."
+          ))}
       </p>
+
+      <div
+        inert={!barShown}
+        aria-hidden={!barShown}
+        className={`dock fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-ivory px-4 py-2.5 shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] transition-[transform,opacity] duration-[250ms] ease-out lg:hidden ${
+          barShown ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
+        }`}
+      >
+        <div className="mx-auto flex max-w-lg items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-base leading-tight">{target.name}</p>
+            <p className="text-sm tabular-nums text-muted">{formatEGP(price)}</p>
+          </div>
+          <AddButton added={added} name={target.name} onClick={() => add(shown)} className="px-7" />
+        </div>
+      </div>
     </div>
   );
 }

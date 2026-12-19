@@ -13,13 +13,13 @@ function PrimaryNav({ className = "" }: { className?: string }) {
   return (
     <nav
       aria-label="Primary"
-      className={`flex flex-wrap items-center gap-x-6 gap-y-1 text-[0.7rem] font-semibold tracking-[0.2em] text-ink uppercase ${className}`}
+      className={`flex flex-wrap items-center gap-x-1 gap-y-0 lg:gap-x-6 text-[0.7rem] font-semibold tracking-[0.2em] text-ink uppercase ${className}`}
     >
       {NAV_LINKS.map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className="nav-link transition-colors hover:text-gold-ink"
+          className="nav-link inline-flex min-h-11 min-w-11 items-center justify-center px-2 transition-colors hover:text-gold-ink lg:min-h-0 lg:min-w-0 lg:px-0"
         >
           {link.label}
         </Link>
@@ -32,13 +32,13 @@ export function SiteHeader() {
   return (
     <header className="border-b border-hairline bg-ivory">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center py-4 lg:py-5">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center py-2 lg:py-5">
           <div className="col-start-1 hidden lg:block">
             <PrimaryNav />
           </div>
           <Link
             href="/"
-            className="col-start-2 justify-self-center font-display text-[0.95rem] leading-none tracking-[0.14em] whitespace-nowrap text-ink sm:text-[1.55rem] sm:tracking-[0.24em] lg:text-[1.7rem]"
+            className="col-start-2 inline-flex min-h-11 items-center justify-self-center font-display text-[0.95rem] leading-none tracking-[0.14em] whitespace-nowrap text-ink sm:text-[1.55rem] sm:tracking-[0.24em] lg:text-[1.7rem]"
           >
             <Brand />
           </Link>
@@ -46,8 +46,8 @@ export function SiteHeader() {
             <CartLink />
           </div>
         </div>
-        <div className="border-t border-hairline/70 py-2.5 lg:hidden">
-          <PrimaryNav className="justify-center gap-x-5" />
+        <div className="border-t border-hairline/70 lg:hidden">
+          <PrimaryNav className="justify-center" />
         </div>
       </div>
     </header>

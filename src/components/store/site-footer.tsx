@@ -14,10 +14,13 @@ function FooterColumn({
       <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-ivory/60 uppercase">
         {title}
       </p>
-      <ul className="mt-4 space-y-2 text-sm">
+      <ul className="mt-2 text-sm">
         {links.map((link) => (
           <li key={link.href}>
-            <Link href={link.href} className="text-ivory/85 transition-colors hover:text-ivory">
+            <Link
+              href={link.href}
+              className="inline-flex min-h-11 min-w-11 items-center text-ivory/85 transition-colors hover:text-ivory"
+            >
               {link.label}
             </Link>
           </li>
@@ -30,7 +33,7 @@ function FooterColumn({
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-deep text-ivory">
-      <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-[1280px] px-5 pt-14 pb-[calc(3.5rem+var(--dock-space))] sm:px-8 sm:pt-16 sm:pb-[calc(4rem+var(--dock-space))]">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="font-display text-2xl leading-none tracking-[0.18em]">
@@ -68,13 +71,13 @@ export function SiteFooter() {
             <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-ivory/60 uppercase">
               Follow
             </p>
-            <ul className="mt-4 space-y-2 text-sm">
+            <ul className="mt-2 text-sm">
               <li>
                 <a
                   href="https://www.instagram.com/kuko_alma/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-ivory/85 transition-colors hover:text-ivory"
+                  className="inline-flex min-h-11 min-w-11 items-center text-ivory/85 transition-colors hover:text-ivory"
                 >
                   Instagram · @kuko_alma
                 </a>
@@ -84,7 +87,7 @@ export function SiteFooter() {
                   href="https://www.tiktok.com/@kuko.alma"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-ivory/85 transition-colors hover:text-ivory"
+                  className="inline-flex min-h-11 min-w-11 items-center text-ivory/85 transition-colors hover:text-ivory"
                 >
                   TikTok · @kuko.alma
                 </a>

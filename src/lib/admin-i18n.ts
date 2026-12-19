@@ -91,6 +91,7 @@ export const AR: Record<string, string> = {
   "Emails that receive new orders": "الإيميلات التي تستقبل الطلبات الجديدة",
   "Free shipping above (EGP)": "شحن مجاني فوق (ج.م)",
   "Vodafone Cash number": "رقم فودافون كاش",
+  "WhatsApp number": "رقم واتساب",
   "InstaPay address": "عنوان إنستاباي",
   Who: "المستخدم",
   Change: "التغيير",

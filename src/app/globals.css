@@ -22,6 +22,23 @@
   --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
 }
 
+/* Phone bars: nav is 3.5rem; footers keep this much room so no bar covers content. */
+:root {
+  --nav-h: 3.5rem;
+  --dock-space: calc(4.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --dock-space: 0px;
+  }
+}
+
+/* Bars pinned to the bottom get out of the way of the on-screen keyboard. */
+html[data-keyboard="open"] .dock {
+  visibility: hidden;
+}
+
 @layer base {
   html {
     color-scheme: light;
@@ -34,6 +51,8 @@
     --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
     --font-arabic: var(--font-plex-arabic), var(--font-manrope), ui-sans-serif, sans-serif;
 
+    /* Landscape phones with a notch. */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);

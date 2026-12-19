@@ -1,4 +1,7 @@
+import { AddedSheet } from "@/components/store/added-sheet";
+import { BottomNav } from "@/components/store/bottom-nav";
 import { JsonLd } from "@/components/store/json-ld";
+import { KeyboardWatcher } from "@/components/store/keyboard-watcher";
 import { PageFade } from "@/components/store/page-fade";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
@@ -18,6 +21,9 @@ export default function StoreLayout({ children }: Readonly<{ children: React.Rea
       <SiteHeader />
       <PageFade>{children}</PageFade>
       <SiteFooter />
+      <BottomNav />
+      <AddedSheet />
+      <KeyboardWatcher />
       <JsonLd
         data={{
           "@context": "https://schema.org",
