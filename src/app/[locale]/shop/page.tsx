@@ -6,6 +6,8 @@ import { getCatalogue, localizeProducts } from "@/server/storefront";
 
 export const revalidate = false;
 
+const HERO = { small: "/shop/all-960.webp", large: "/shop/all-1672.webp" };
+
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const { locale, t } = await pageLocale(params);
   return {
@@ -19,6 +21,11 @@ export default async function ShopPage({ params }: LocaleParams) {
   const { locale, t } = await pageLocale(params);
   const { products } = await getCatalogue();
   return (
-    <ShopView title={t("Shop All")} active={null} products={localizeProducts(products, locale)} />
+    <ShopView
+      title={t("Shop All")}
+      active={null}
+      products={localizeProducts(products, locale)}
+      image={HERO}
+    />
   );
 }
