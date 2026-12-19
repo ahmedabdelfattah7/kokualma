@@ -9,6 +9,8 @@ Last updated: 2026-12-17
 - Dashboard: English and Arabic fields for products and categories; Arabic names shown when the dashboard is in Arabic.
 - Fonts for Arabic: El Messiri (headings), Tajawal (text).
 - Not translated: order and contact emails; the "Inspired by" brand names; image files and videos; the store name.
+- Deployed to staging 2026-12-19 (migrations 0002 to 0005 applied there, database backed up first).
+- Risk to check before production: the build appears to prerender shop pages from the developer machine's database and cached data (`.next/cache`), not the target environment's. Change the cache key, or clear that cache, after catalogue changes made by migration.
 - TODO(owner): review all Arabic wording, especially product descriptions and the policy pages.
 
 ## Current phase
