@@ -160,7 +160,7 @@ export const AR: Record<string, string> = {
   "Thank you, you are on the list.": "تمام، اشتركت معانا.",
   "Thank you. We will get back to you.": "شكرًا لك. سنرد عليك قريبًا.",
   "The collection has fragrances for men, women and unisex wear. Each product page names the scent that inspired it. KUKO ALMA is not affiliated with those brands.":
-    "عندنا عطور رجالي وحريمي وللجنسين، وفي صفحة كل عطر هتلاقي العطر المستوحى منه. كوكو ألما مش تابعة للماركات دي.",
+    "عندنا عطور رجالي ونسائي وللجنسين، وفي صفحة كل عطر هتلاقي العطر المستوحى منه. كوكو ألما مش تابعة للماركات دي.",
   "The delivery fee for your governorate is shown at checkout before you order.":
     "هتعرف سعر التوصيل لمحافظتك قبل ما تأكد الطلب.",
   "The page you were looking for has moved or does not exist.":
@@ -215,10 +215,10 @@ export const AR: Record<string, string> = {
   "“Inspired by” describes a scent direction only. Other brand names belong to their owners, and KUKO ALMA is not affiliated with them.":
     "عبارة «مستوحى من» تصف الطابع العطري فقط. أسماء العلامات الأخرى ملك لأصحابها، وكوكو ألما غير تابعة لها.",
   Men: "رجالي",
-  Women: "حريمي",
+  Women: "نسائي",
   Unisex: "للجنسين",
   "Men Fragrances": "العطور الرجالي",
-  "Women Fragrances": "العطور الحريمي",
+  "Women Fragrances": "العطور النسائية",
   "Unisex Fragrances": "عطور للجنسين",
   All: "الكل",
   Explore: "استكشف",
@@ -228,7 +228,7 @@ export const AR: Record<string, string> = {
   Autumn: "الخريف",
   Winter: "الشتاء",
   "KUKO ALMA men extrait de parfum collection.": "عطور كوكو ألما الرجالي.",
-  "KUKO ALMA women extrait de parfum collection.": "عطور كوكو ألما الحريمي.",
+  "KUKO ALMA women extrait de parfum collection.": "عطور كوكو ألما النسائية.",
   "KUKO ALMA unisex extrait de parfum collection.": "عطور كوكو ألما للجنسين.",
   "Hello KUKO ALMA, I have a question about your fragrances.":
     "مرحبًا كوكو ألما، لدي سؤال عن عطوركم.",

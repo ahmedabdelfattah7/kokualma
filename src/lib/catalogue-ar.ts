@@ -16,7 +16,7 @@ export interface ArabicProductText {
 
 export const CATEGORY_NAMES_AR: Record<string, string> = {
   men: "رجالي",
-  women: "حريمي",
+  women: "نسائي",
   unisex: "للجنسين",
 };
 
