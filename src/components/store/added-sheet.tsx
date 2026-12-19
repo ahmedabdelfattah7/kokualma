@@ -171,7 +171,7 @@ function Sheet({ open }: { open: boolean }) {
           <Link
             href="/checkout"
             onClick={dismissAdded}
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover"
           >
             Checkout
           </Link>

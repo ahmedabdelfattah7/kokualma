@@ -33,7 +33,7 @@ export default async function HomePage() {
 
   return (
     <main id="main" data-cached-at={cachedAt}>
-      <section aria-labelledby="hero-heading" className="bg-night">
+      <section aria-labelledby="hero-heading" className="bg-brand">
         <h1
           id="hero-heading"
           className="hero-rise px-5 py-6 text-center text-xl text-ivory sm:py-8 sm:text-3xl"
@@ -69,7 +69,7 @@ export default async function HomePage() {
         aria-labelledby="deals-heading"
         className="mx-auto max-w-[1280px] px-5 pt-16 sm:px-8"
       >
-        <div className="reveal grid overflow-hidden rounded-2xl bg-night text-ivory md:grid-cols-[1.2fr_1fr]">
+        <div className="reveal grid overflow-hidden rounded-2xl bg-brand text-ivory md:grid-cols-[1.2fr_1fr]">
           <div className="self-center p-8 sm:p-16">
             <p className="text-xs tracking-[0.32em] text-gold uppercase">Limited time</p>
             <h2 id="deals-heading" className="mt-4 text-3xl sm:text-4xl">
@@ -118,7 +118,7 @@ export default async function HomePage() {
         <div className="mt-12 text-center">
           <Link
             href="/shop"
-            className="inline-block rounded-full bg-ink px-9 py-3.5 text-xs font-semibold tracking-[0.2em] text-ivory uppercase transition-colors duration-200 hover:bg-gold-ink"
+            className="inline-block rounded-full bg-brand px-9 py-3.5 text-xs font-semibold tracking-[0.2em] text-ivory uppercase transition-colors duration-200 hover:bg-gold-ink"
           >
             Shop all
           </Link>

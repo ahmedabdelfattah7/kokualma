@@ -297,7 +297,7 @@ export function CheckoutForm({
               <button
                 type="button"
                 onClick={() => setCouponCode(codeInput.trim().toUpperCase())}
-                className="min-h-12 rounded-lg border border-ink px-5 text-xs font-semibold tracking-[0.14em] uppercase"
+                className="min-h-12 rounded-lg border border-brand px-5 text-brand text-xs font-semibold tracking-[0.14em] uppercase"
               >
                 Apply
               </button>
@@ -351,7 +351,7 @@ export function CheckoutForm({
         <button
           type="submit"
           disabled={disabled}
-          className="mt-5 hidden min-h-14 w-full items-center justify-center rounded-full bg-ink px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
+          className="mt-5 hidden min-h-14 w-full items-center justify-center rounded-full bg-brand px-8 py-4 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 lg:flex"
         >
           {submitting ? "Placing order…" : "Place order"}
         </button>
@@ -370,7 +370,7 @@ export function CheckoutForm({
           <button
             type="submit"
             disabled={disabled}
-            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-ink px-6 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full bg-brand px-6 text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting ? "Placing order…" : "Place order"}
           </button>

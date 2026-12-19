@@ -41,7 +41,7 @@ export function ShopView({
               key={tab.href}
               href={tab.href}
               aria-current={tab.current ? "page" : undefined}
-              className="inline-flex min-h-11 items-center rounded-full border border-hairline px-5 py-2 text-xs font-semibold tracking-[0.16em] uppercase transition-colors duration-200 hover:border-gold aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-ivory"
+              className="inline-flex min-h-11 items-center rounded-full border border-hairline px-5 py-2 text-xs font-semibold tracking-[0.16em] uppercase transition-colors duration-200 hover:border-gold aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-ivory"
             >
               {tab.label}
             </Link>

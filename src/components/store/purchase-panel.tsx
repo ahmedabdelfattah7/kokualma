@@ -72,7 +72,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
             if (!inCart && !add(shown, false)) return;
             router.push("/checkout");
           }}
-          className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-canvas"
+          className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-brand px-6 py-3 text-xs font-semibold tracking-[0.16em] text-brand uppercase transition-colors hover:bg-canvas"
         >
           Buy now
         </button>

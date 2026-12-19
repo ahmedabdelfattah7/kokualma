@@ -20,7 +20,7 @@ export function AddButton({
         type="button"
         aria-label={`Add ${name} to cart`}
         onClick={onClick}
-        className={`relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-full border border-ink bg-ink text-xs font-semibold tracking-[0.14em] text-ivory uppercase transition-colors hover:bg-deep ${className}`}
+        className={`relative inline-flex min-h-11 items-center justify-center overflow-hidden rounded-full border border-brand bg-brand text-xs font-semibold tracking-[0.14em] text-ivory uppercase transition-colors hover:bg-brand-hover ${className}`}
       >
         <span
           aria-hidden="true"

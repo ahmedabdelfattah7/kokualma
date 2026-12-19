@@ -22,7 +22,7 @@ export function CartView() {
         <p className="text-muted">Your cart is empty.</p>
         <Link
           href="/shop"
-          className="mt-6 inline-flex min-h-12 items-center rounded-full bg-ink px-8 text-xs font-semibold tracking-[0.16em] text-ivory uppercase"
+          className="mt-6 inline-flex min-h-12 items-center rounded-full bg-brand px-8 text-xs font-semibold tracking-[0.16em] text-ivory uppercase"
         >
           Shop all fragrances
         </Link>
@@ -82,7 +82,7 @@ export function CartView() {
           <button
             type="button"
             disabled
-            className={`${checkout} w-full cursor-not-allowed bg-ink text-ivory opacity-50`}
+            className={`${checkout} w-full cursor-not-allowed bg-brand text-ivory opacity-50`}
           >
             Checkout
           </button>
@@ -98,7 +98,7 @@ export function CartView() {
           onClick={(event) => {
             if (settling) event.preventDefault();
           }}
-          className={`${checkout} bg-ink text-ivory hover:bg-deep ${settling ? "opacity-60" : ""}`}
+          className={`${checkout} bg-brand text-ivory hover:bg-brand-hover ${settling ? "opacity-60" : ""}`}
         >
           Checkout
         </Link>
