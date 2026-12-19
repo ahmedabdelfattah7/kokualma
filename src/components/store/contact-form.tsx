@@ -49,7 +49,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="rounded-full bg-ink px-8 py-3 text-xs font-semibold tracking-[0.16em] text-ivory uppercase"
+        className="min-h-12 rounded-full bg-ink px-8 py-3 text-xs font-semibold tracking-[0.16em] text-ivory uppercase"
       >
         Send message
       </button>

@@ -21,7 +21,7 @@ export default function AboutPage() {
         scent that inspired it. KUKO ALMA is not affiliated with those brands.
       </p>
       <p>
-        <Link href="/shop" className="underline">
+        <Link href="/shop" className="inline-flex min-h-11 items-center underline">
           Shop the collection
         </Link>
       </p>

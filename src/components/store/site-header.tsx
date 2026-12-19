@@ -31,7 +31,7 @@ function PrimaryNav({ className = "" }: { className?: string }) {
 export function SiteHeader() {
   return (
     <header className="border-b border-hairline bg-ivory">
-      <div className="mx-auto max-w-[1280px] px-5 sm:px-8 ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)]">
+      <div className="mx-auto max-w-[1280px] ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:ps-[max(2rem,env(safe-area-inset-left))] sm:pe-[max(2rem,env(safe-area-inset-right))]">
         <div className="grid grid-cols-[1fr_auto_1fr] items-center py-2 lg:py-5">
           <div className="col-start-1 hidden lg:block">
             <PrimaryNav />

@@ -316,3 +316,10 @@ Route (app)
 - Audit fixes: sheet `overscroll-behavior: contain`, `scroll-padding-bottom` so bars never cover keyboard focus, `name`/autocomplete on coupon and search fields, `translate="no"` on the brand, balanced heading wrap, `theme-color`, breadcrumb tap-target spacing.
 - Motion: first six shop cards rise in (opacity/translate, staggered 70ms); product description, notes and season sections reveal on scroll (existing CSS `reveal`, no JS, reduced-motion safe).
 - Not done: visual redesign of home/shop (the existing look was kept), performance profiling on a mid-range Android, e2e.
+
+## 2026-12-19: UI/UX Phase 3 (mobile video rule, regression fix, remaining pages), local only
+
+- Hard rule fixed: category pages no longer autoplay (or even download) their 6-10 MB hero videos on phones. Phones show the poster with a Play button; the video is fetched only on tap. Desktop still autoplays unless reduced motion or data saver. Checked: no `.mp4` request at 390 px; poster verified in iOS Safari.
+- Regression fixed: the safe-area padding added to the header and footer containers in the review fixes replaced their side padding, making `/shop/*` pages 8 px too wide. Restored with `max(normal padding, safe-area)`.
+- Checked about, questions, contact, shipping, returns, privacy at 390 px (no overflow); home, shop, categories, product, cart, checkout at 360 px (no overflow). Raised standalone links and the contact and video buttons to 44 px (inline links in paragraphs left as they are).
+- Not done: Lighthouse and Android profiling, order confirmation page at 390 px, home page redesign (kept the existing look).

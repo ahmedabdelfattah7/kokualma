@@ -32,7 +32,6 @@ export function KeyboardWatcher() {
       document.removeEventListener("focusout", later);
       delete root.dataset.keyboard;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `pathname` only re-runs the check
   }, [pathname]);
   return null;
 }
