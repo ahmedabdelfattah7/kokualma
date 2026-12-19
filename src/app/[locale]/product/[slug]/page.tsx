@@ -13,19 +13,13 @@ import { MAX_QTY_PER_PRODUCT } from "@/lib/schemas/checkout";
 import { getSiteUrl } from "@/lib/site";
 import { effectivePrice, isSoldOut, metaDescription } from "@/lib/storefront";
 import { pageLocale } from "@/server/locale";
-import {
-  getCachedCatalogue,
-  getCatalogue,
-  localizeProducts,
-  relatedProducts,
-} from "@/server/storefront";
+import { getCatalogue, localizeProducts, relatedProducts } from "@/server/storefront";
 
-// Catalogue pages are prerendered/ISR-cached and refreshed on demand via revalidateTag("products").
+// Cached on first visit and refreshed on demand via revalidateTag("products").
 export const revalidate = false;
 
-export async function generateStaticParams() {
-  const { products } = await getCachedCatalogue();
-  return products.map((product) => ({ slug: product.slug }));
+export function generateStaticParams() {
+  return [];
 }
 
 type Props = { params: Promise<{ locale: string; slug: string }> };

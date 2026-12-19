@@ -3,7 +3,8 @@ import { alternates, LOCALES } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/site";
 import { getCatalogue } from "@/server/storefront";
 
-export const revalidate = false;
+// Read from the live database on each request, never baked in at build.
+export const dynamic = "force-dynamic";
 
 const PAGES = [
   "",

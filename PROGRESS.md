@@ -10,7 +10,7 @@ Last updated: 2026-12-17
 - Fonts for Arabic: El Messiri (headings), Tajawal (text).
 - Not translated: order and contact emails; the "Inspired by" brand names; image files and videos; the store name.
 - Deployed to staging 2026-12-19 (migrations 0002 to 0005 applied there, database backed up first).
-- Risk to check before production: the build appears to prerender shop pages from the developer machine's database and cached data (`.next/cache`), not the target environment's. Change the cache key, or clear that cache, after catalogue changes made by migration.
+- Fixed: shop pages are no longer prerendered at build (the build only sees the developer machine's database). Each renders on first visit from the environment's database, then is cached; the deploy scripts drop build-cached data.
 - TODO(owner): review all Arabic wording, especially product descriptions and the policy pages.
 
 ## Current phase

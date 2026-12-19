@@ -10,14 +10,16 @@ import { PageFade } from "@/components/store/page-fade";
 import { SiteFooter } from "@/components/store/site-footer";
 import { SiteHeader } from "@/components/store/site-header";
 import { TouchPress } from "@/components/store/touch-press";
-import { direction, isLocale, LOCALES, translator } from "@/lib/i18n";
+import { direction, isLocale, translator } from "@/lib/i18n";
 import { getSiteUrl } from "@/lib/site";
 import "../globals.css";
 
 type Params = { params: Promise<{ locale: string }> };
 
+// Nothing is prerendered at build: the build only sees the developer machine's database.
+// Each page is rendered on its first visit from the environment's own database, then cached.
 export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
+  return [];
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

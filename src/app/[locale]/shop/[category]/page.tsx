@@ -7,7 +7,6 @@ import { pageLocale } from "@/server/locale";
 import { getCatalogue, localizeProducts } from "@/server/storefront";
 
 export const revalidate = false;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return SHOP_CATEGORIES.map((category) => ({ category: category.slug }));
