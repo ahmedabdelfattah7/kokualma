@@ -132,7 +132,7 @@ function Sheet({ open }: { open: boolean }) {
         aria-modal="true"
         aria-labelledby="added-title"
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-md rounded-t-3xl border border-b-0 border-hairline bg-ivory px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-16px_40px_-20px_rgba(33,25,19,0.35)] outline-none sm:bottom-6 sm:rounded-3xl sm:border-b"
+        className="absolute inset-x-0 bottom-0 mx-auto overscroll-contain w-full max-w-md rounded-t-3xl border border-b-0 border-hairline bg-ivory px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-[0_-16px_40px_-20px_rgba(33,25,19,0.35)] outline-none sm:bottom-6 sm:rounded-3xl sm:border-b"
       >
         <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-hairline" />
         <div className="flex items-center gap-4">

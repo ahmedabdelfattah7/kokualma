@@ -106,7 +106,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <li>
             <Link
               href="/"
-              className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-gold-ink"
+              className="-mx-2.5 inline-flex min-h-11 items-center px-2.5 transition-colors hover:text-gold-ink"
             >
               Home
             </Link>
@@ -115,7 +115,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <li>
             <Link
               href={`/shop/${product.category.slug}`}
-              className="inline-flex min-h-11 min-w-11 items-center transition-colors hover:text-gold-ink"
+              className="-mx-2.5 inline-flex min-h-11 items-center px-2.5 transition-colors hover:text-gold-ink"
             >
               {product.category.name}
             </Link>
@@ -183,7 +183,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           />
 
           {product.description ? (
-            <section className="mt-9 border-t border-hairline pt-6">
+            <section className="reveal mt-9 border-t border-hairline pt-6">
               <p className="text-sm leading-7 text-ink/90 sm:text-[0.9375rem]">
                 {product.description}
               </p>
@@ -191,7 +191,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           ) : null}
 
           {noteGroups.length > 0 ? (
-            <section className="mt-8 border-t border-hairline pt-6" aria-labelledby="notes-heading">
+            <section
+              className="reveal mt-8 border-t border-hairline pt-6"
+              aria-labelledby="notes-heading"
+            >
               <h2 id="notes-heading" className="font-display text-xl">
                 Fragrance notes
               </h2>
@@ -209,7 +212,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           ) : null}
 
           {product.season ? (
-            <section className="mt-8 border-t border-hairline pt-6">
+            <section className="reveal mt-8 border-t border-hairline pt-6">
               <SeasonBars season={product.season} />
             </section>
           ) : null}

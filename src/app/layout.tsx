@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 // `cover` lets the phone bars use the safe-area insets (iPhone home indicator).
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#faf7f1" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

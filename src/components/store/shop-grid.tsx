@@ -26,6 +26,8 @@ export function ShopGrid({ products }: { products: StoreProduct[] }) {
           <input
             ref={searchField}
             id="shop-search"
+            name="q"
+            autoComplete="off"
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -53,7 +55,11 @@ export function ShopGrid({ products }: { products: StoreProduct[] }) {
       ) : (
         <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-4">
           {shown.map((product, index) => (
-            <li key={product.id}>
+            <li
+              key={product.id}
+              className={index < 6 ? "hero-rise" : undefined}
+              style={index < 6 ? { animationDelay: `${index * 70}ms` } : undefined}
+            >
               <ProductCard product={product} headingLevel="h2" priority={index < 2} />
             </li>
           ))}

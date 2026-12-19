@@ -189,7 +189,13 @@ export function CheckoutForm({
         </label>
         <label className="block text-sm">
           Email (optional)
-          <input {...set("email")} type="email" maxLength={254} autoComplete="email" />
+          <input
+            {...set("email")}
+            type="email"
+            maxLength={254}
+            autoComplete="email"
+            spellCheck={false}
+          />
         </label>
         <label className="block text-sm">
           Governorate
@@ -280,8 +286,11 @@ export function CheckoutForm({
                     event.preventDefault();
                     setCouponCode(codeInput.trim().toUpperCase());
                   }}
+                  name="coupon"
+                  autoComplete="off"
+                  spellCheck={false}
                   maxLength={40}
-                  placeholder="Discount code"
+                  placeholder="Discount code…"
                   className={`${field} mt-0`}
                 />
               </label>

@@ -309,3 +309,10 @@ Route (app)
 - New setting `whatsapp_number` (Settings page, `GET /api/store-info`, cached 5 minutes). The WhatsApp item stays hidden until it is set. TODO(owner): the store WhatsApp number.
 - Stock numbers now reach the browser as `maxQty` props (the page already exposed stock through JSON-LD availability only as in/out).
 - Not verified: real phones (checked in emulated 390 and 360 px in Chrome only), keyboard hiding on real iOS/Android, `pnpm test:e2e` (Playwright browsers not installed), Lighthouse, Worker CPU of the new `/api/store-info` call (one small D1 read per visit, browser-cached 5 minutes). `pnpm format:check` fails only on untracked `.agents/` and `.claude/` skill files, not on project files.
+
+## 2026-12-19: UI/UX Phase 2 (Safari check, audit fixes, light motion), local only
+
+- iOS Simulator (iPhone 17 Pro, Safari): Phase 1 checked. Bars clear the home indicator, sheet opens, sticky buy bar sits above the nav, checkout bar hides when the keyboard is up. Not a physical phone.
+- Audit fixes: sheet `overscroll-behavior: contain`, `scroll-padding-bottom` so bars never cover keyboard focus, `name`/autocomplete on coupon and search fields, `translate="no"` on the brand, balanced heading wrap, `theme-color`, breadcrumb tap-target spacing.
+- Motion: first six shop cards rise in (opacity/translate, staggered 70ms); product description, notes and season sections reveal on scroll (existing CSS `reveal`, no JS, reduced-motion safe).
+- Not done: visual redesign of home/shop (the existing look was kept), performance profiling on a mid-range Android, e2e.
