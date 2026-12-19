@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { createDb } from "@/db";
 import { cartQuoteRequestSchema, checkoutRequestSchema } from "@/lib/schemas/checkout";
@@ -16,6 +17,23 @@ export interface RouteDeps {
 
 export function createApiRoutes(deps: RouteDeps = {}) {
   const apiRoutes = new Hono<AppEnv>();
+
+  // API responses are per-request data: never cache them. Bodies are small JSON; cap at 64 KiB.
+  apiRoutes.use("*", async (c, next) => {
+    await next();
+    if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
+  });
+  apiRoutes.use(
+    "*",
+    bodyLimit({
+      maxSize: 64 * 1024,
+      onError: (c) =>
+        c.json(
+          { error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large." } },
+          413,
+        ),
+    }),
+  );
 
   apiRoutes.get("/health", (c) => {
     return c.json({ ok: true, env: c.env.APP_ENV ?? "unknown" });
@@ -42,6 +60,18 @@ export function createApiRoutes(deps: RouteDeps = {}) {
     }
     const parsed = cartQuoteRequestSchema.safeParse(body);
     if (!parsed.success) return c.json(validationError(parsed.error.issues), 400);
+    try {
+      await enforceRateLimit(
+        c.env,
+        c.req.header("cf-connecting-ip") ?? "unknown",
+        "CART_QUOTE_RATE_LIMITER",
+      );
+    } catch (err) {
+      if (err instanceof CheckoutError) {
+        return c.json({ error: { code: err.code, message: err.message } }, 429);
+      }
+      throw err;
+    }
     const quote = await quoteCart(createDb(c.env.DB), parsed.data);
     if ("error" in quote) {
       return c.json({ error: { code: "INVALID_ITEMS", message: quote.error } }, 400);

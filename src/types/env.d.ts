@@ -12,6 +12,7 @@ declare global {
     ADMIN_LOCAL_BYPASS?: string;
     TURNSTILE_SITE_KEY?: string;
     TURNSTILE_SECRET_KEY?: string;
+    CART_QUOTE_RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };
     CHECKOUT_RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };
     /** Email (plan §12). Empty locally: no email is sent and logs are marked failed. */
     RESEND_API_KEY?: string;
