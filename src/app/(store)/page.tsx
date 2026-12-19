@@ -86,13 +86,16 @@ export default async function HomePage() {
               Grab the deal now
             </Link>
           </div>
-          <Link href="/product/primal" className="relative block h-[26rem] md:h-[34rem]">
+          <Link href="/product/rozela" className="relative block h-[26rem] md:h-[42rem]">
             <img
-              {...photo("bottle")}
+              src="/home/rozela-946.webp"
+              srcSet="/home/rozela-600.webp 600w, /home/rozela-946.webp 946w"
+              width={946}
+              height={1663}
               sizes="(min-width: 768px) 45vw, 100vw"
-              alt="KUKO ALMA Primal extrait de parfum"
+              alt="KUKO ALMA Rozela extrait de parfum"
               loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover object-[50%_62%]"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_29%]"
             />
           </Link>
         </div>

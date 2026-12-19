@@ -332,3 +332,7 @@ Route (app)
 - Gates: lint, typecheck, 144 tests, build pass. `pnpm test:e2e` not run (Playwright browsers not installed).
 - Staging deploy not followed by revalidation (staging token not on this machine); local and staging prices matched, stock differed by 1 on two products.
 - Branch `backend` (API hardening, `8765296`) is not merged here and not in this deploy.
+
+## 2026-12-19: home deals photo
+
+- Primal photo (`public/home/bottle-*.webp`, removed) replaced with the owner-supplied Rozela photo; the card links to `/product/rozela`. Deployed to staging. Lint, typecheck, 144 tests and build pass; e2e not run.
