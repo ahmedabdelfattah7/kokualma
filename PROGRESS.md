@@ -323,3 +323,12 @@ Route (app)
 - Regression fixed: the safe-area padding added to the header and footer containers in the review fixes replaced their side padding, making `/shop/*` pages 8 px too wide. Restored with `max(normal padding, safe-area)`.
 - Checked about, questions, contact, shipping, returns, privacy at 390 px (no overflow); home, shop, categories, product, cart, checkout at 360 px (no overflow). Raised standalone links and the contact and video buttons to 44 px (inline links in paragraphs left as they are).
 - Not done: Lighthouse and Android profiling, order confirmation page at 390 px, home page redesign (kept the existing look).
+
+## 2026-12-19: brand colour trial, footer, staging deploy
+
+- Brand colour `#320107` (`--color-brand`, hover `#4d0a13`) replaces some blacks on the storefront. Owner is still trying it: its own commit, `81eb3de`, so `git revert 81eb3de` undoes it (the footer keeps `bg-brand`; change that class too).
+- Footer: centred brand block with Instagram and TikTok icons, Explore/Help side by side on phones. WhatsApp label tracking tightened so it fits at 320px.
+- Staging only: `whatsapp_number` set to the value in the owner's local settings. TODO(owner): confirm it.
+- Gates: lint, typecheck, 144 tests, build pass. `pnpm test:e2e` not run (Playwright browsers not installed).
+- Staging deploy not followed by revalidation (staging token not on this machine); local and staging prices matched, stock differed by 1 on two products.
+- Branch `backend` (API hardening, `8765296`) is not merged here and not in this deploy.

@@ -52,7 +52,7 @@ const Icons = {
 };
 
 const item =
-  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.625rem] font-semibold tracking-[0.14em] uppercase transition-[color,opacity] active:opacity-60";
+  "relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.625rem] font-semibold tracking-[0.08em] uppercase transition-[color,opacity] active:opacity-60";
 
 /** Phone navigation: Home, Shop, Search, Cart, WhatsApp. Hidden on desktop and at checkout. */
 export function BottomNav() {

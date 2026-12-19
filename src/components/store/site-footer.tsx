@@ -30,21 +30,73 @@ function FooterColumn({
   );
 }
 
+const SOCIAL = [
+  {
+    href: "https://www.instagram.com/kuko_alma/",
+    label: "Instagram @kuko_alma",
+    icon: (
+      <>
+        <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <path d="M17 7h.01" />
+      </>
+    ),
+  },
+  {
+    href: "https://www.tiktok.com/@kuko.alma",
+    label: "TikTok @kuko.alma",
+    icon: <path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5M14 4c.4 2.6 2.4 4.4 5 4.6" />,
+  },
+];
+
+function SocialLinks() {
+  return (
+    <ul className="mt-5 flex justify-center gap-3 lg:justify-start">
+      {SOCIAL.map((social) => (
+        <li key={social.href}>
+          <a
+            href={social.href}
+            aria-label={social.label}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex size-11 items-center justify-center rounded-full border border-ivory/30 text-ivory transition-colors hover:border-ivory hover:bg-ivory hover:text-brand"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              {social.icon}
+            </svg>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-brand text-ivory">
-      <div className="mx-auto max-w-[1280px] ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:ps-[max(2rem,env(safe-area-inset-left))] sm:pe-[max(2rem,env(safe-area-inset-right))] pt-14 pb-[calc(3.5rem+var(--dock-space))]  sm:pt-16 sm:pb-[calc(4rem+var(--dock-space))]">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div>
+      <div className="mx-auto max-w-[1280px] ps-[max(1.25rem,env(safe-area-inset-left))] pe-[max(1.25rem,env(safe-area-inset-right))] sm:ps-[max(2rem,env(safe-area-inset-left))] sm:pe-[max(2rem,env(safe-area-inset-right))] pt-12 pb-[calc(2rem+var(--dock-space))] sm:pt-16 sm:pb-[calc(4rem+var(--dock-space))]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-[1.6fr_1fr_1fr]">
+          <div className="col-span-2 text-center lg:col-span-1 lg:text-start">
             <p className="font-display text-2xl leading-none tracking-[0.18em]">
               <Brand />
             </p>
-            <p className="mt-4 max-w-xs text-sm leading-6 text-ivory/70">
+            <p className="mx-auto mt-4 max-w-xs text-sm lg:mx-0 leading-6 text-ivory/70">
               Luxury extrait de parfum, where artistry meets intensity in every drop.
             </p>
             <p className="mt-4 text-xs leading-5 tracking-wide text-ivory/60">
               Cash on delivery available across Egypt.
             </p>
+            <SocialLinks />
           </div>
           <FooterColumn
             title="Explore"
@@ -67,38 +119,11 @@ export function SiteFooter() {
               { href: "/terms", label: "Terms" },
             ]}
           />
-          <div>
-            <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-ivory/60 uppercase">
-              Follow
-            </p>
-            <ul className="mt-2 text-sm">
-              <li>
-                <a
-                  href="https://www.instagram.com/kuko_alma/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 min-w-11 items-center text-ivory/85 transition-colors hover:text-ivory"
-                >
-                  Instagram · @kuko_alma
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://www.tiktok.com/@kuko.alma"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 min-w-11 items-center text-ivory/85 transition-colors hover:text-ivory"
-                >
-                  TikTok · @kuko.alma
-                </a>
-              </li>
-            </ul>
-          </div>
         </div>
-        <div className="mt-12 border-t border-ivory/15 pt-8">
+        <div className="mt-10 flex justify-center border-t border-ivory/15 pt-8 text-center lg:justify-start lg:text-start">
           <NewsletterForm />
         </div>
-        <div className="mt-12 flex flex-col gap-2 border-t border-ivory/15 pt-6 text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-ivory/15 pt-6 text-center text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between sm:text-start">
           <p>© {new Date().getFullYear()} KUKO ALMA. All rights reserved.</p>
           <p>Extrait de parfum · Egypt</p>
         </div>

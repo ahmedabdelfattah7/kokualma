@@ -18,7 +18,7 @@ export function NewsletterForm() {
         event.preventDefault();
         void send({ email, consent: true, ...(token ? { turnstileToken: token } : {}) });
       }}
-      className="max-w-md"
+      className="w-full max-w-md"
     >
       <label htmlFor="newsletter-email" className="font-display text-xl">
         Join our newsletter
