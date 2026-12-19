@@ -173,4 +173,16 @@ describe("API hardening", () => {
     );
     expect(res.status).toBe(429);
   });
+
+  it("lets a photo-sized upload reach the admin routes", async () => {
+    const app = createApp();
+    const form = new FormData();
+    form.set("w400", new Blob([new Uint8Array(300 * 1024)]), "photo.webp");
+    const res = await app.fetch(
+      new Request("http://localhost/api/admin/products/x/images", { method: "POST", body: form }),
+      testEnv(),
+    );
+    // 403 = it got as far as the admin sign-in check, instead of being cut off as too large.
+    expect(res.status).toBe(403);
+  });
 });

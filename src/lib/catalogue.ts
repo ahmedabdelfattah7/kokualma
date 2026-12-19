@@ -653,6 +653,36 @@ export function buildSeedStatements(catalogue: NormalizedCatalogue): string[] {
   return statements;
 }
 
+/** Tables that must all be empty before the production seed may write anything. */
+export const PRODUCTION_SEED_TABLES = [
+  "audit_logs",
+  "categories",
+  "counters",
+  "coupons",
+  "email_logs",
+  "newsletter_subscribers",
+  "order_items",
+  "orders",
+  "product_images",
+  "products",
+  "settings",
+  "shipping_zones",
+] as const;
+
+/**
+ * First-time production seed: inserts only, never deletes. The first statement breaks a
+ * NOT NULL constraint when any table holds a row, so the whole import is rejected even if
+ * something is written between the script's own check and the import.
+ * Stock starts at 0 (nothing can be ordered) until the owner enters real quantities.
+ */
+export function buildProductionSeedStatements(catalogue: NormalizedCatalogue): string[] {
+  const occupied = PRODUCTION_SEED_TABLES.map((t) => `EXISTS (SELECT 1 FROM ${t})`).join(" OR ");
+  const guard = `INSERT INTO counters (name, value) SELECT 'database-not-empty', NULL WHERE ${occupied}`;
+  const unsold = { ...catalogue, products: catalogue.products.map((p) => ({ ...p, stock: 0 })) };
+  const inserts = buildSeedStatements(unsold).filter((s) => !s.startsWith("DELETE "));
+  return [guard, ...inserts];
+}
+
 /** SQLite/D1 seed SQL file. Local/staging only; never run against production. */
 export function buildSeedSql(catalogue: NormalizedCatalogue): string {
   const header = [

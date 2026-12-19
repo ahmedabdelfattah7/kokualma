@@ -27,7 +27,9 @@
     "catalogue:build": "node scripts/catalogue/build.ts",
     "images:build": "node scripts/images/build.ts",
     "images:upload:local": "node scripts/images/upload.ts --local",
-    "images:upload:staging": "node scripts/images/upload.ts --staging"
+    "images:upload:staging": "node scripts/images/upload.ts --staging",
+    "images:upload:production": "node scripts/images/upload.ts --production",
+    "db:seed:production": "node scripts/production/seed.ts --remote"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.21.1",

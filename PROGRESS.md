@@ -339,3 +339,11 @@ Route (app)
 - Deals card fades from the brand colour into the red of the Rozella photo (`--color-rozella`), deployed to staging.
 - Home title band now uses the near-black of the photos, which fade up into it (replaces the wine band). Deployed to staging.
 - Brand colour brightened to `#7d0b1b` (hover `#9b1024`), taken from the red in the Rozella photo, replacing `#320107` at the owner's request. Small text on it raised to 75% ivory for contrast. Deployed to staging.
+
+## 2026-12-19: production preparation (branch `production-prep`, not deployed, not pushed)
+
+- Merged `backend` (API hardening). Fixed a bug it carried: its 64 KiB body limit also covered `/api/admin/*` and rejected photo uploads. Admin now has a 5 MiB limit (test added). The `backend` branch itself still has the bug.
+- `env.production` added to `wrangler.jsonc` with placeholder ids. No Cloudflare resource created.
+- `pnpm db:seed:production` (refuses unless empty; inserts only; stock 0) and `pnpm images:upload:production`; both need `--confirm kukoalma-production` and real ids.
+- Verified locally: tests, lint, typecheck, OpenNext build, `wrangler deploy --env production --dry-run`, seed rehearsal (second run refused). Nothing run against remote D1/KV; e2e not run.
+- Commands for launch day: HANDOVER.md, "Production commands". Launch and domain cutover need the owner's separate written approval.

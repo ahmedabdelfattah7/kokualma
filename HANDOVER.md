@@ -49,6 +49,25 @@ Never run `pnpm db:fake-checkout:local` values on a real store.
 3. Check the Worker CPU time of checkout stays within your plan's limit.
 4. Production is created only after your written approval.
 
+### Production commands (only after written approval)
+
+Nothing here has been run. `wrangler.jsonc` has an `env.production` block with `REPLACE_WITH_`
+ids: create the D1 database and both KV namespaces, then fill them in.
+
+1. `pnpm exec wrangler d1 migrations apply DB --env production --remote`
+2. `pnpm images:build`, then `pnpm images:upload:production --confirm kukoalma-production`
+3. `pnpm db:seed:production --confirm kukoalma-production`. It refuses unless every table is
+   empty. All stock starts at 0 and all delivery fees are empty until you set them.
+4. Set the Worker secrets (step list above, plus `REVALIDATE_TOKEN`) with `--env production`.
+5. Build and deploy, without `SITE_NOINDEX`:
+   `pnpm exec opennextjs-cloudflare build` then
+   `pnpm exec opennextjs-cloudflare deploy --env production`
+6. **Right after every deploy**, call `POST /api/prototype/revalidate` with the
+   `x-revalidate-token` header. Pages are prebuilt from the database on the build computer, so
+   until then visitors can see test prices and stock.
+
+Back up with `pnpm db:backup production`.
+
 ### Moving the domain
 
 1. Back up WordPress files and database, including old orders.

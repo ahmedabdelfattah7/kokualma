@@ -21,21 +21,26 @@ export interface RouteDeps {
 export function createApiRoutes(deps: RouteDeps = {}) {
   const apiRoutes = new Hono<AppEnv>();
 
-  // API responses are per-request data: never cache them. Bodies are small JSON; cap at 64 KiB.
+  // API responses are per-request data: never cache them.
+  // This router is mounted at /api, so these also cover /api/admin/*.
   apiRoutes.use("*", async (c, next) => {
     await next();
     if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
   });
-  apiRoutes.use(
-    "*",
+  // Public bodies are small JSON; dashboard photo uploads carry up to three 1.5 MB variants.
+  const limit = (maxSize: number) =>
     bodyLimit({
-      maxSize: 64 * 1024,
+      maxSize,
       onError: (c) =>
         c.json(
           { error: { code: "PAYLOAD_TOO_LARGE", message: "Request body is too large." } },
           413,
         ),
-    }),
+    });
+  const publicLimit = limit(64 * 1024);
+  const adminLimit = limit(5 * 1024 * 1024);
+  apiRoutes.use("*", (c, next) =>
+    (c.req.path.startsWith("/api/admin/") ? adminLimit : publicLimit)(c, next),
   );
 
   apiRoutes.get("/health", (c) => {

@@ -101,5 +101,51 @@
         { "binding": "IMAGES", "id": "a9854732c9bb4cc288a580979aea7540" },
       ],
     },
+    // Production. Configuration only: none of these resources exist yet, and nothing may be
+    // created or deployed without the owner's written approval. The production scripts refuse to
+    // run while any REPLACE_WITH_ value is left. No routes or custom
+    // domain on purpose: the domain cutover is a separate, approved step.
+    "production": {
+      "name": "kukoalma-production",
+      "ratelimits": [
+        {
+          "name": "CHECKOUT_RATE_LIMITER",
+          "namespace_id": "1005",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "CART_QUOTE_RATE_LIMITER",
+          "namespace_id": "1006",
+          "simple": { "limit": 60, "period": 60 },
+        },
+      ],
+      "vars": {
+        "APP_ENV": "production",
+      },
+      "services": [
+        {
+          "binding": "WORKER_SELF_REFERENCE",
+          "service": "kukoalma-production",
+        },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kukoalma-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "drizzle",
+        },
+        {
+          "binding": "NEXT_TAG_CACHE_D1",
+          "database_name": "kukoalma-production",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_ID",
+          "migrations_dir": "drizzle",
+        },
+      ],
+      "kv_namespaces": [
+        { "binding": "NEXT_INC_CACHE_KV", "id": "REPLACE_WITH_PRODUCTION_CACHE_KV_ID" },
+        { "binding": "IMAGES", "id": "REPLACE_WITH_PRODUCTION_IMAGES_KV_ID" },
+      ],
+    },
   },
 }
