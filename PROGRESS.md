@@ -335,4 +335,4 @@ Route (app)
 
 ## 2026-12-19: home deals photo
 
-- Primal photo (`public/home/bottle-*.webp`, removed) replaced with the owner-supplied Rozela photo; the card links to `/product/rozela`. Deployed to staging. Lint, typecheck, 144 tests and build pass; e2e not run.
+- Primal photo (`public/home/bottle-*.webp`, removed) replaced with the owner-supplied Rozela photo; the card links to `/product/rozella`. Deployed to staging. Lint, typecheck, 144 tests and build pass; e2e not run.

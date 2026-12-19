@@ -86,7 +86,7 @@ export default async function HomePage() {
               Grab the deal now
             </Link>
           </div>
-          <Link href="/product/rozela" className="relative block h-[26rem] md:h-[42rem]">
+          <Link href="/product/rozella" className="relative block h-[26rem] md:h-[42rem]">
             <img
               src="/home/rozela-946.webp"
               srcSet="/home/rozela-600.webp 600w, /home/rozela-946.webp 946w"
