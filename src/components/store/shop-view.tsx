@@ -1,13 +1,10 @@
-import Link from "next/link";
+"use client";
+
+import { Link, useT } from "@/components/store/locale";
 import { ShopGrid } from "@/components/store/shop-grid";
 import { VideoHero, type HeroVideo } from "@/components/store/video-hero";
+import { SHOP_CATEGORIES } from "@/lib/shop";
 import type { StoreProduct } from "@/db/queries/storefront";
-
-export const SHOP_CATEGORIES = [
-  { slug: "men", label: "Men" },
-  { slug: "women", label: "Women" },
-  { slug: "unisex", label: "Unisex" },
-];
 
 /** Shared grid for /shop and /shop/[category]. Search and sort run in the browser. */
 export function ShopView({
@@ -21,6 +18,7 @@ export function ShopView({
   products: StoreProduct[];
   hero?: HeroVideo;
 }) {
+  const t = useT();
   const tabs = [
     { href: "/shop", label: "All", current: active === null },
     ...SHOP_CATEGORIES.map((category) => ({
@@ -35,7 +33,7 @@ export function ShopView({
       {hero ? <VideoHero key={hero.name} video={hero} title={title} /> : null}
       <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-8 sm:py-16">
         {hero ? null : <h1 className="mb-8 text-center text-4xl sm:text-5xl">{title}</h1>}
-        <nav aria-label="Categories" className="flex flex-wrap justify-center gap-2">
+        <nav aria-label={t("Categories")} className="flex flex-wrap justify-center gap-2">
           {tabs.map((tab) => (
             <Link
               key={tab.href}
@@ -43,7 +41,7 @@ export function ShopView({
               aria-current={tab.current ? "page" : undefined}
               className="inline-flex min-h-11 items-center rounded-full border border-hairline px-5 py-2 text-xs font-semibold tracking-[0.16em] uppercase transition-colors duration-200 hover:border-gold aria-[current=page]:border-brand aria-[current=page]:bg-brand aria-[current=page]:text-ivory"
             >
-              {tab.label}
+              {t(tab.label)}
             </Link>
           ))}
         </nav>

@@ -14,6 +14,8 @@ import { check, index, integer, sqliteTable, text } from "drizzle-orm/sqlite-cor
 export const categories = sqliteTable("categories", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
+  /** Arabic text is optional everywhere; the store falls back to English. */
+  nameAr: text("name_ar"),
   slug: text("slug").notNull().unique(),
   sortOrder: integer("sort_order").notNull().default(0),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
@@ -29,12 +31,18 @@ export const products = sqliteTable(
       .notNull()
       .references(() => categories.id),
     name: text("name").notNull(),
+    nameAr: text("name_ar"),
     slug: text("slug").notNull().unique(),
     inspiredBy: text("inspired_by").notNull(),
+    inspiredByAr: text("inspired_by_ar"),
     description: text("description").notNull().default(""),
+    descriptionAr: text("description_ar"),
     notesTop: text("notes_top"),
+    notesTopAr: text("notes_top_ar"),
     notesHeart: text("notes_heart"),
+    notesHeartAr: text("notes_heart_ar"),
     notesBase: text("notes_base"),
+    notesBaseAr: text("notes_base_ar"),
     seasonJson: text("season_json"),
     sizeMl: integer("size_ml"),
     price: integer("price").notNull(),
@@ -153,6 +161,7 @@ export const counters = sqliteTable("counters", {
 export const shippingZones = sqliteTable("shipping_zones", {
   id: text("id").primaryKey(),
   governorate: text("governorate").notNull().unique(),
+  governorateAr: text("governorate_ar"),
   fee: integer("fee"),
   isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
 });

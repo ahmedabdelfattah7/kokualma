@@ -2,6 +2,15 @@
 
 Last updated: 2026-12-17
 
+## 2026-12-19: Arabic and English (branch `localization`)
+
+- Shop in English at the usual addresses and Arabic under `/ar` (right to left), with a two-part language switch in the header. Static pages for both; `/en/...` redirects to the plain address.
+- Database: `name_ar` (categories, products), `inspired_by_ar`, `description_ar`, `notes_*_ar`, `governorate_ar`. Migration `0002` adds them; `0003` fills empty ones for existing databases. The seed includes them.
+- Dashboard: English and Arabic fields for products and categories; Arabic names shown when the dashboard is in Arabic.
+- Fonts for Arabic: El Messiri (headings), Tajawal (text).
+- Not translated: order and contact emails; the "Inspired by" brand names; image files and videos; the store name.
+- TODO(owner): review all Arabic wording, especially product descriptions and the policy pages.
+
 ## Current phase
 
 **Phase 2 — Storefront design: in progress, NOT complete, work stopped (2026-12-17).** The owner paused this session's front-end work and handed the front end to another Claude session. Only the first slice was built locally: one product card, the `/product/[slug]` page, page-level caching and the image serving route. No owner screenshot approval, no staging deploy, no Lighthouse run. Phase 0 staging deploy + CPU metrics and Phase 1 staging seed/upload remain blocked on owner preflight (see Blockers).

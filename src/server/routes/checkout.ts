@@ -51,7 +51,11 @@ export function createApiRoutes(deps: RouteDeps = {}) {
   apiRoutes.get("/checkout/options", async (c) => {
     const db = createDb(c.env.DB);
     const zones = await db
-      .select({ governorate: shippingZones.governorate, fee: shippingZones.fee })
+      .select({
+        governorate: shippingZones.governorate,
+        governorateAr: shippingZones.governorateAr,
+        fee: shippingZones.fee,
+      })
       .from(shippingZones)
       .where(eq(shippingZones.isActive, true))
       .orderBy(asc(shippingZones.governorate));
@@ -60,6 +64,7 @@ export function createApiRoutes(deps: RouteDeps = {}) {
     return c.json({
       governorates: zones.map((zone) => ({
         name: zone.governorate,
+        nameAr: zone.governorateAr,
         deliverable: zone.fee != null,
       })),
       methods: ["cod", ...Object.keys(transfers)],

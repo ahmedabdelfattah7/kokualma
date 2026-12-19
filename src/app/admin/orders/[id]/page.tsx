@@ -3,8 +3,9 @@ import { asc, eq } from "drizzle-orm";
 import { ActionButton, ApiForm } from "@/components/admin/api-form";
 import { PrintButton } from "@/components/admin/toolbar";
 import { card, dateTime, input, Table } from "@/components/admin/ui";
-import { emailLogs, orderItems, orders } from "@/db/schema";
+import { emailLogs, orderItems, orders, products, shippingZones } from "@/db/schema";
 import { formLabels } from "@/lib/admin-i18n";
+import { pick } from "@/lib/i18n";
 import { formatEGP } from "@/lib/money";
 import { NEXT_STATUSES, type OrderStatus } from "@/lib/order-status";
 import { PAYMENT_LABELS, type PaymentMethod } from "@/lib/payment";
@@ -15,7 +16,24 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const { id } = await params;
   const order = (await db.select().from(orders).where(eq(orders.id, id)).limit(1))[0];
   if (!order) notFound();
-  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, id));
+  const items = await db
+    .select({
+      id: orderItems.id,
+      name: orderItems.productNameSnapshot,
+      nameAr: products.nameAr,
+      quantity: orderItems.quantity,
+      lineTotal: orderItems.lineTotal,
+    })
+    .from(orderItems)
+    .leftJoin(products, eq(orderItems.productId, products.id))
+    .where(eq(orderItems.orderId, id));
+  const zone = (
+    await db
+      .select({ nameAr: shippingZones.governorateAr })
+      .from(shippingZones)
+      .where(eq(shippingZones.governorate, order.governorate))
+      .limit(1)
+  )[0];
   const emails = await db
     .select()
     .from(emailLogs)
@@ -83,7 +101,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </p>
         <h3 className="mt-4 font-semibold">{t("Address")}</h3>
         <p className="whitespace-pre-line">
-          {order.governorate}, {order.city}
+          {pick(lang, order.governorate, zone?.nameAr ?? null)}, {order.city}
           {"\n"}
           {order.address}
         </p>
@@ -98,9 +116,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <Table head={[t("Items"), "×", t("Total")]}>
         {items.map((item) => (
           <tr key={item.id}>
-            <td>{item.productNameSnapshot}</td>
+            <td>{pick(lang, item.name, item.nameAr)}</td>
             <td>{item.quantity}</td>
-            <td dir="ltr">{formatEGP(item.lineTotal)}</td>
+            <td>{formatEGP(item.lineTotal, lang)}</td>
           </tr>
         ))}
         {[
@@ -111,7 +129,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         ].map(([label, value]) => (
           <tr key={label}>
             <td colSpan={2}>{label}</td>
-            <td dir="ltr">{formatEGP(value as number)}</td>
+            <td>{formatEGP(value as number, lang)}</td>
           </tr>
         ))}
       </Table>

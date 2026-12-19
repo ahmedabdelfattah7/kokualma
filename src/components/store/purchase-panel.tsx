@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useLocale, useLocaleRouter, useT } from "@/components/store/locale";
 import { useEffect, useRef, useState } from "react";
 import { AddButton } from "@/components/store/add-button";
 import { QuantityStepper } from "@/components/store/quantity-stepper";
@@ -14,7 +13,9 @@ interface Props extends AddTarget {
 }
 
 export function PurchasePanel({ soldOut, price, ...target }: Props) {
-  const router = useRouter();
+  const router = useLocaleRouter();
+  const t = useT();
+  const locale = useLocale();
   const [quantity, setQuantity] = useState(1);
   const { add, added, limit, room, inCart } = useAddToCart(target);
   const cta = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
   }, [soldOut]);
 
   if (soldOut) {
-    return <p className="mt-8 text-sm text-muted">This fragrance is currently sold out.</p>;
+    return <p className="mt-8 text-sm text-muted">{t("This fragrance is currently sold out.")}</p>;
   }
 
   const max = Math.max(1, Math.min(target.maxQty, room || 1));
@@ -58,7 +59,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
     <div className="mt-8">
       <div ref={cta}>
         <div className="flex items-stretch gap-3">
-          <QuantityStepper value={shown} max={max} label="Quantity" onChange={setQuantity} />
+          <QuantityStepper value={shown} max={max} label={t("Quantity")} onChange={setQuantity} />
           <AddButton
             added={added}
             name={target.name}
@@ -74,20 +75,20 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
           }}
           className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-brand px-6 py-3 text-xs font-semibold tracking-[0.16em] text-brand uppercase transition-colors hover:bg-canvas"
         >
-          Buy now
+          {t("Buy now")}
         </button>
       </div>
       <p className="mt-3 text-center text-xs text-muted" aria-live="polite">
         {limit ??
           (added ? (
             <>
-              Added to your cart.{" "}
+              {t("Added to your cart.")}{" "}
               <Link href="/cart" className="underline">
-                View cart
+                {t("View cart")}
               </Link>
             </>
           ) : (
-            "Cash on delivery available."
+            t("Cash on delivery available.")
           ))}
       </p>
 
@@ -101,7 +102,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-base leading-tight">{target.name}</p>
-            <p className="text-sm tabular-nums text-muted">{formatEGP(price)}</p>
+            <p className="text-sm tabular-nums text-muted">{formatEGP(price, locale)}</p>
           </div>
           <AddButton added={added} name={target.name} onClick={() => add(shown)} className="px-7" />
         </div>

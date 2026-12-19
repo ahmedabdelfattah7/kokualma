@@ -1,4 +1,4 @@
-import { Fraunces, IBM_Plex_Sans_Arabic, Manrope } from "next/font/google";
+import { El_Messiri, Fraunces, Manrope, Tajawal } from "next/font/google";
 
 export const fontDisplay = Fraunces({
   subsets: ["latin"],
@@ -12,9 +12,23 @@ export const fontSans = Manrope({
   display: "swap",
 });
 
-export const fontArabic = IBM_Plex_Sans_Arabic({
+// Arabic pair: El Messiri (elegant, calligraphic) for headings, Tajawal for reading.
+// Not preloaded, so English pages never download them.
+export const fontArabic = Tajawal({
   subsets: ["arabic"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-arabic",
+  weight: ["400", "500", "700"],
+  variable: "--font-tajawal",
   display: "swap",
+  preload: false,
 });
+
+export const fontArabicDisplay = El_Messiri({
+  subsets: ["arabic"],
+  variable: "--font-el-messiri",
+  display: "swap",
+  preload: false,
+});
+
+export const fontVariables = [fontDisplay, fontSans, fontArabic, fontArabicDisplay]
+  .map((font) => font.variable)
+  .join(" ");

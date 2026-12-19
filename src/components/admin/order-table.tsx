@@ -25,7 +25,7 @@ export function OrderTable({
           </td>
           <td>{dateTime(order.createdAt, lang)}</td>
           <td>{order.customerName}</td>
-          <td dir="ltr">{formatEGP(order.total)}</td>
+          <td>{formatEGP(order.total, lang)}</td>
           <td>{t(order.status)}</td>
         </tr>
       ))}

@@ -1,5 +1,7 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element -- plain <img> with pre-generated WebP srcSet (plan §3.4); no on-the-fly optimiser */
-import Link from "next/link";
+import { Link, useLocale, useT } from "@/components/store/locale";
 import { AddToCartButton } from "@/components/store/add-to-cart-button";
 import type { StoreProduct } from "@/db/queries/storefront";
 import { fallbackImageWidth, imageSrcSet, imageUrl } from "@/lib/images";
@@ -26,6 +28,8 @@ export function ProductCard({
   headingLevel = "h3",
   priority = false,
 }: ProductCardProps) {
+  const t = useT();
+  const locale = useLocale();
   const soldOut = isSoldOut(product);
   const onSale = product.salePrice != null;
   const [primary, secondary] = product.images;
@@ -40,7 +44,7 @@ export function ProductCard({
     >
       <Link
         href={productHref}
-        aria-label={`${product.name}${soldOut ? " — sold out" : ""}`}
+        aria-label={`${product.name}${soldOut ? ` — ${t("Sold out")}` : ""}`}
         className="relative block aspect-[4/5] overflow-hidden rounded-xl border border-hairline bg-surface"
       >
         {primary ? (
@@ -58,7 +62,7 @@ export function ProductCard({
           />
         ) : (
           <span className="absolute inset-0 flex items-center justify-center bg-canvas text-xs tracking-wide text-muted uppercase">
-            No image
+            {t("No image")}
           </span>
         )}
         {secondary ? (
@@ -79,12 +83,12 @@ export function ProductCard({
           <span className="absolute start-3 top-3 flex flex-col items-start gap-1.5">
             {onSale ? (
               <span className="rounded-full border border-gold bg-ivory/95 px-2.5 py-0.5 text-[0.625rem] font-semibold tracking-[0.16em] text-gold-ink uppercase">
-                Sale
+                {t("Sale")}
               </span>
             ) : null}
             {soldOut ? (
               <span className="rounded-full border border-taupe bg-ivory/95 px-2.5 py-0.5 text-[0.625rem] font-semibold tracking-[0.16em] text-muted uppercase">
-                Sold out
+                {t("Sold out")}
               </span>
             ) : null}
           </span>
@@ -102,13 +106,13 @@ export function ProductCard({
         </Heading>
         {product.inspiredBy ? (
           <p className="mt-1 text-xs leading-relaxed text-muted sm:text-[0.8125rem]">
-            Inspired by {product.inspiredBy}
+            {t("Inspired by")} <bdi>{product.inspiredBy}</bdi>
           </p>
         ) : null}
         <p className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-          <span className="font-medium">{formatEGP(effectivePrice(product))}</span>
+          <span className="font-medium">{formatEGP(effectivePrice(product), locale)}</span>
           {onSale ? (
-            <s className="text-xs text-muted sm:text-sm">{formatEGP(product.price)}</s>
+            <s className="text-xs text-muted sm:text-sm">{formatEGP(product.price, locale)}</s>
           ) : null}
         </p>
         <div className="mt-3.5 flex flex-1 items-end">
@@ -118,7 +122,7 @@ export function ProductCard({
               disabled
               className="min-h-11 w-full cursor-not-allowed rounded-full border border-hairline bg-canvas px-4 py-2.5 text-xs font-semibold tracking-[0.14em] text-muted uppercase"
             >
-              Sold out
+              {t("Sold out")}
             </button>
           ) : (
             <AddToCartButton

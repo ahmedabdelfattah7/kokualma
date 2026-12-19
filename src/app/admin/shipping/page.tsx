@@ -2,11 +2,12 @@ import { asc } from "drizzle-orm";
 import { ApiForm } from "@/components/admin/api-form";
 import { card, Field, input } from "@/components/admin/ui";
 import { shippingZones } from "@/db/schema";
+import { pick } from "@/lib/i18n";
 import { formLabels } from "@/lib/admin-i18n";
 import { requireAdmin } from "@/server/auth/page";
 
 export default async function ShippingPage() {
-  const { db, t } = await requireAdmin();
+  const { db, t, lang } = await requireAdmin();
   const zones = await db.select().from(shippingZones).orderBy(asc(shippingZones.governorate));
   const labels = formLabels(t);
   const areas = [
@@ -40,7 +41,9 @@ export default async function ShippingPage() {
               labels={labels}
               className="flex flex-wrap items-end gap-3"
             >
-              <strong className="w-36 self-center">{zone.governorate}</strong>
+              <strong className="w-36 self-center">
+                {pick(lang, zone.governorate, zone.governorateAr)}
+              </strong>
               <Field label={t("Fee (EGP)")}>
                 <input
                   name="fee"

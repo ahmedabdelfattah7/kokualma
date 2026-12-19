@@ -7,6 +7,7 @@ import {
   mergeCheckoutItems,
   type CartQuoteRequest,
 } from "@/lib/schemas/checkout";
+import { pick } from "@/lib/i18n";
 import { computeTotals } from "@/lib/totals";
 
 export type CouponRow = typeof coupons.$inferSelect;
@@ -134,7 +135,7 @@ export async function quoteCart(
       productId,
       quantity,
       status,
-      name: product.name,
+      name: pick(input.locale ?? "en", product.name, product.nameAr),
       slug: product.slug,
       unitPrice: product.salePrice ?? product.price,
       regularPrice: product.price,

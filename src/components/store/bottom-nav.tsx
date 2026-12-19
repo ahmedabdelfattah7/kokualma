@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useStorePath, useT } from "@/components/store/locale";
 import { useEffect, useState } from "react";
 import { CartBadge } from "@/components/store/cart-badge";
 import { useCart } from "@/components/store/cart-store";
@@ -56,7 +55,8 @@ const item =
 
 /** Phone navigation: Home, Shop, Search, Cart, WhatsApp. Hidden on desktop and at checkout. */
 export function BottomNav() {
-  const pathname = usePathname();
+  const pathname = useStorePath();
+  const t = useT();
   const count = cartCount(useCart());
   const [whatsapp, setWhatsapp] = useState<string | null>(null);
 
@@ -78,7 +78,7 @@ export function BottomNav() {
 
   return (
     <nav
-      aria-label="Quick navigation"
+      aria-label={t("Quick navigation")}
       className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] lg:hidden"
     >
       <ul className={`mx-auto grid max-w-lg ${whatsapp ? "grid-cols-5" : "grid-cols-4"}`}>
@@ -89,7 +89,7 @@ export function BottomNav() {
             className={`${item} ${tone(here("/"))}`}
           >
             {Icons.home}
-            Home
+            {t("Home")}
           </Link>
         </li>
         <li>
@@ -99,7 +99,7 @@ export function BottomNav() {
             className={`${item} ${tone(shopActive)}`}
           >
             {Icons.shop}
-            Shop
+            {t("Shop")}
           </Link>
         </li>
         <li>
@@ -115,13 +115,13 @@ export function BottomNav() {
             className={`${item} ${tone(false)}`}
           >
             {Icons.search}
-            Search
+            {t("Search")}
           </Link>
         </li>
         <li>
           <Link
             href="/cart"
-            aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}
+            aria-label={`${t("Cart")}, ${count} ${count === 1 ? t("item") : t("items")}`}
             aria-current={here("/cart") ? "page" : undefined}
             className={`${item} ${tone(here("/cart"))}`}
           >
@@ -134,19 +134,19 @@ export function BottomNav() {
                 />
               ) : null}
             </span>
-            Cart
+            {t("Cart")}
           </Link>
         </li>
         {whatsapp ? (
           <li>
             <a
-              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(MESSAGE)}`}
+              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(t(MESSAGE))}`}
               target="_blank"
               rel="noopener noreferrer"
               className={`${item} ${tone(false)}`}
             >
               {Icons.whatsapp}
-              WhatsApp
+              {t("WhatsApp")}
             </a>
           </li>
         ) : null}

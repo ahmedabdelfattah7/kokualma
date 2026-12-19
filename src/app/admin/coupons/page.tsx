@@ -21,8 +21,8 @@ export default async function CouponsPage() {
           {rows.map((coupon) => (
             <tr key={coupon.id}>
               <td dir="ltr">{coupon.code}</td>
-              <td dir="ltr">
-                {coupon.type === "percent" ? `${coupon.value}%` : formatEGP(coupon.value)}
+              <td>
+                {coupon.type === "percent" ? `${coupon.value}%` : formatEGP(coupon.value, lang)}
               </td>
               <td>
                 {coupon.usedCount}

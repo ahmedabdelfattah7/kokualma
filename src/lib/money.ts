@@ -11,8 +11,8 @@ function groupThousands(digits: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** Formats piasters for display, e.g. 75000 -> "EGP 750", 75550 -> "EGP 755.50". */
-export function formatEGP(piasters: number): string {
+/** Formats piasters for display, e.g. 75000 -> "EGP 750" or "750 ج.م" in Arabic. */
+export function formatEGP(piasters: number, locale: "en" | "ar" = "en"): string {
   if (!Number.isInteger(piasters)) {
     throw new RangeError("formatEGP expects integer piasters");
   }
@@ -22,5 +22,6 @@ export function formatEGP(piasters: number): string {
   const minor = abs % 100;
   const majorText = groupThousands(String(major));
   const amount = minor === 0 ? majorText : `${majorText}.${String(minor).padStart(2, "0")}`;
-  return `${negative ? "-" : ""}EGP ${amount}`;
+  const sign = negative ? "-" : "";
+  return locale === "ar" ? `${sign}${amount} ج.م` : `${sign}EGP ${amount}`;
 }

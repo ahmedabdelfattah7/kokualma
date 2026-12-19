@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/store/locale";
 import { useEffect, useRef, useState } from "react";
 import { announceAdded, type AddedItem } from "@/components/store/cart-ui";
 import { updateCart, useCart } from "@/components/store/cart-store";
@@ -13,6 +14,7 @@ export interface AddTarget extends AddedItem {
 /** Adds to the cart without ever going above stock, and says so when it had to stop. */
 export function useAddToCart(target: AddTarget) {
   const items = useCart();
+  const t = useT();
   const [added, setAdded] = useState(false);
   const [limit, setLimit] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
@@ -37,13 +39,17 @@ export function useAddToCart(target: AddTarget) {
     if (room === 0) {
       say(
         target.maxQty < 10
-          ? `Only ${target.maxQty} available, and they are already in your cart.`
-          : "You have the most you can order in your cart.",
+          ? t("Only {n} available, and they are already in your cart.", { n: target.maxQty })
+          : t("You have the most you can order in your cart."),
       );
       return false;
     }
     const count = Math.min(quantity, room);
-    setLimit(count < quantity ? `Only ${target.maxQty} available. We added ${count}.` : null);
+    setLimit(
+      count < quantity
+        ? t("Only {n} available. We added {count}.", { n: target.maxQty, count })
+        : null,
+    );
     updateCart((current) => addToCart(current, target.productId, count, target.maxQty));
     if (announce) {
       announceAdded({ productId: target.productId, name: target.name, image: target.image });

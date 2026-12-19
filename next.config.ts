@@ -18,8 +18,28 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The round "N" badge shown only by the local dev server.
   devIndicators: false,
+  experimental: { globalNotFound: true },
   async redirects() {
-    return OLD_URL_REDIRECTS;
+    return [
+      ...OLD_URL_REDIRECTS,
+      // English lives at the plain address; /en is only the internal page folder.
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/en/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [],
+      // Runs after real files and fixed routes, before the [locale] folder is matched.
+      afterFiles: [
+        { source: "/", destination: "/en" },
+        {
+          source: "/:path((?!(?:en|ar|admin|api|images|_next)(?:/|$)).*)",
+          destination: "/en/:path",
+        },
+      ],
+      fallback: [],
+    };
   },
   async headers() {
     return [

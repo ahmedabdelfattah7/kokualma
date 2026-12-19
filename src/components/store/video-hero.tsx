@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/store/locale";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export interface HeroVideo {
@@ -36,6 +37,7 @@ function useAutoplayAllowed(): boolean {
  */
 export function VideoHero({ video, title }: { video: HeroVideo; title: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const t = useT();
   const [playing, setPlaying] = useState(false);
   const [requested, setRequested] = useState(false);
   const autoplay = useAutoplayAllowed();
@@ -80,7 +82,7 @@ export function VideoHero({ video, title }: { video: HeroVideo; title: string })
         onClick={toggle}
         className="absolute end-4 top-4 min-h-11 rounded-full border border-ivory/60 bg-night/50 px-4 py-2 text-[0.625rem] font-semibold tracking-[0.18em] text-ivory uppercase"
       >
-        {playing ? "Pause video" : "Play video"}
+        {playing ? t("Pause video") : t("Play video")}
       </button>
     </section>
   );

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- pre-generated WebP (plan §3.4) */
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale, useT } from "@/components/store/locale";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useCart } from "@/components/store/cart-store";
@@ -28,6 +28,8 @@ function Sheet({ open }: { open: boolean }) {
   const { added } = useCartUi();
   const items = useCart();
   const pathname = usePathname();
+  const t = useT();
+  const locale = useLocale();
   const panel = useRef<HTMLDivElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
@@ -154,17 +156,17 @@ function Sheet({ open }: { open: boolean }) {
               id="added-title"
               className="text-[0.65rem] font-semibold tracking-[0.2em] text-gold-ink uppercase"
             >
-              ✓ Added to your cart
+              ✓ {t("Added to your cart")}
             </p>
             <p className="mt-1 truncate font-display text-xl leading-snug">{added.name}</p>
           </div>
         </div>
         <div className="mt-4 flex items-baseline justify-between border-t border-hairline pt-4">
           <span className="text-sm text-muted">
-            Subtotal · {count} {count === 1 ? "item" : "items"}
+            {t("Subtotal")} · {count} {count === 1 ? t("item") : t("items")}
           </span>
           <span className="font-medium tabular-nums">
-            {subtotal == null ? "…" : formatEGP(subtotal)}
+            {subtotal == null ? "…" : formatEGP(subtotal, locale)}
           </span>
         </div>
         <div className="mt-4 grid gap-2">
@@ -173,21 +175,21 @@ function Sheet({ open }: { open: boolean }) {
             onClick={dismissAdded}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-brand text-xs font-semibold tracking-[0.16em] text-ivory uppercase transition-colors hover:bg-brand-hover"
           >
-            Checkout
+            {t("Checkout")}
           </Link>
           <button
             type="button"
             onClick={dismissAdded}
             className="inline-flex min-h-12 items-center justify-center rounded-full border border-hairline text-xs font-semibold tracking-[0.16em] uppercase transition-colors hover:border-gold"
           >
-            Continue shopping
+            {t("Continue shopping")}
           </button>
           <Link
             href="/cart"
             onClick={dismissAdded}
             className="inline-flex min-h-11 items-center justify-center text-xs tracking-[0.12em] text-muted underline underline-offset-4"
           >
-            View cart
+            {t("View cart")}
           </Link>
         </div>
       </div>

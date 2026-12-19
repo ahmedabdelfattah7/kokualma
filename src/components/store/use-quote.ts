@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/store/locale";
 import { useEffect, useState } from "react";
 import type { CartItem } from "@/lib/cart";
 import type { Quote } from "@/server/services/quote";
@@ -12,8 +13,10 @@ export function useQuote(items: CartItem[], governorate = "", couponCode = "") {
     error: null,
   });
   const [attempt, setAttempt] = useState(0);
+  const locale = useLocale();
   const body = JSON.stringify({
     items,
+    ...(locale === "ar" ? { locale } : {}),
     ...(governorate ? { governorate } : {}),
     ...(couponCode ? { couponCode } : {}),
   });

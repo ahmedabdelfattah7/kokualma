@@ -43,7 +43,12 @@ describe("storefront D1 queries", () => {
       "test-sold-out",
     ]);
     const primal = catalogue[0]!;
-    expect(primal.category).toEqual({ id: IDS.category, name: "TEST Men", slug: "test-men" });
+    expect(primal.category).toEqual({
+      id: IDS.category,
+      name: "TEST Men",
+      nameAr: null,
+      slug: "test-men",
+    });
     expect(primal.images.map((image) => image.id)).toEqual([
       "01TEST00000000000000000IMG1",
       "01TEST00000000000000000IMG2",

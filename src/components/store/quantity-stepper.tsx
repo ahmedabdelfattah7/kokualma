@@ -1,3 +1,7 @@
+"use client";
+
+import { useT } from "@/components/store/locale";
+
 const step =
   "flex h-11 w-11 items-center justify-center text-lg transition-opacity active:opacity-60 disabled:text-taupe disabled:active:opacity-100";
 
@@ -15,6 +19,7 @@ export function QuantityStepper({
   label: string;
   onChange: (value: number) => void;
 }) {
+  const t = useT();
   return (
     <div
       role="group"
@@ -23,7 +28,7 @@ export function QuantityStepper({
     >
       <button
         type="button"
-        aria-label={`Decrease ${label.toLowerCase()}`}
+        aria-label={t("Decrease {label}", { label: label.toLowerCase() })}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
         className={step}
@@ -35,7 +40,7 @@ export function QuantityStepper({
       </span>
       <button
         type="button"
-        aria-label={`Increase ${label.toLowerCase()}`}
+        aria-label={t("Increase {label}", { label: label.toLowerCase() })}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
         className={step}

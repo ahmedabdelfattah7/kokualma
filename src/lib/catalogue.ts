@@ -1,4 +1,5 @@
 import { ulid } from "ulid";
+import { CATEGORY_NAMES_AR, GOVERNORATE_NAMES_AR, PRODUCTS_AR } from "./catalogue-ar";
 
 /**
  * Catalogue normalisation shared by the Phase 1 build scripts, the seed SQL generator
@@ -570,6 +571,7 @@ export function buildSeedStatements(catalogue: NormalizedCatalogue): string[] {
         `  (${[
           sqlString(c.id),
           sqlString(c.name),
+          sqlValue(CATEGORY_NAMES_AR[c.slug] ?? null),
           sqlString(c.slug),
           c.sortOrder,
           sqlBool(true),
@@ -579,7 +581,7 @@ export function buildSeedStatements(catalogue: NormalizedCatalogue): string[] {
     )
     .join(",\n");
   statements.push(
-    `INSERT INTO categories (id, name, slug, sort_order, is_active, created_at, updated_at) VALUES\n${categoryValues}`,
+    `INSERT INTO categories (id, name, name_ar, slug, sort_order, is_active, created_at, updated_at) VALUES\n${categoryValues}`,
   );
 
   const productValues = catalogue.products
@@ -606,12 +608,17 @@ export function buildSeedStatements(catalogue: NormalizedCatalogue): string[] {
         p.sortOrder,
         p.createdAt,
         p.updatedAt,
+        PRODUCTS_AR[p.slug]?.name ?? null,
+        PRODUCTS_AR[p.slug]?.description ?? null,
+        PRODUCTS_AR[p.slug]?.notesTop ?? null,
+        PRODUCTS_AR[p.slug]?.notesHeart ?? null,
+        PRODUCTS_AR[p.slug]?.notesBase ?? null,
       ].map((value) => sqlValue(value as string | number | boolean | null));
       return `  (${values.join(", ")})`;
     })
     .join(",\n");
   statements.push(
-    `INSERT INTO products (id, category_id, name, slug, inspired_by, description, notes_top, notes_heart, notes_base, season_json, size_ml, price, sale_price, stock, is_featured, is_active, sort_order, created_at, updated_at) VALUES\n${productValues}`,
+    `INSERT INTO products (id, category_id, name, slug, inspired_by, description, notes_top, notes_heart, notes_base, season_json, size_ml, price, sale_price, stock, is_featured, is_active, sort_order, created_at, updated_at, name_ar, description_ar, notes_top_ar, notes_heart_ar, notes_base_ar) VALUES\n${productValues}`,
   );
 
   const imageRows = catalogue.products.flatMap((p) =>
@@ -636,11 +643,11 @@ export function buildSeedStatements(catalogue: NormalizedCatalogue): string[] {
   const zoneValues = catalogue.shippingZones
     .map(
       (zone) =>
-        `  (${[sqlString(zone.id), sqlString(zone.governorate), sqlValue(zone.fee), sqlBool(zone.isActive)].join(", ")})`,
+        `  (${[sqlString(zone.id), sqlString(zone.governorate), sqlValue(GOVERNORATE_NAMES_AR[zone.governorate] ?? null), sqlValue(zone.fee), sqlBool(zone.isActive)].join(", ")})`,
     )
     .join(",\n");
   statements.push(
-    `INSERT INTO shipping_zones (id, governorate, fee, is_active) VALUES\n${zoneValues}`,
+    `INSERT INTO shipping_zones (id, governorate, governorate_ar, fee, is_active) VALUES\n${zoneValues}`,
   );
 
   statements.push(

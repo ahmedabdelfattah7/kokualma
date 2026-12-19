@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "@/components/store/locale";
 import { useEffect, useRef } from "react";
 
 declare global {
@@ -22,6 +23,7 @@ export function Turnstile({
   onToken: (token: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const language = useLocale();
 
   useEffect(() => {
     let id: string | undefined;
@@ -29,6 +31,7 @@ export function Turnstile({
       if (ref.current && window.turnstile && id === undefined) {
         id = window.turnstile.render(ref.current, {
           sitekey: siteKey,
+          language,
           callback: onToken,
           "expired-callback": () => onToken(""),
         });
@@ -47,7 +50,7 @@ export function Turnstile({
       script.removeEventListener("load", render);
       if (id !== undefined) window.turnstile?.remove(id);
     };
-  }, [siteKey, onToken]);
+  }, [siteKey, onToken, language]);
 
   return <div ref={ref} />;
 }
