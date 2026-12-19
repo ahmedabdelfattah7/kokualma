@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { useCart } from "@/components/store/cart-store";
 import { clearAdded, dismissAdded, useCartUi } from "@/components/store/cart-ui";
 import { useQuote } from "@/components/store/use-quote";
+import { useStockClamp } from "@/components/store/use-stock-clamp";
 import { cartCount } from "@/lib/cart";
 import { fallbackImageWidth, imageUrl } from "@/lib/images";
 import { formatEGP } from "@/lib/money";
@@ -32,6 +33,7 @@ function Sheet({ open }: { open: boolean }) {
   const opener = useRef<Element | null>(null);
   const first = useRef(pathname);
   const { quote, loading } = useQuote(open ? items : []);
+  useStockClamp(quote);
 
   // Enter and exit. Reduced motion: no movement at all.
   useEffect(() => {

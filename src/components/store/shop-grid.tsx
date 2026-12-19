@@ -12,6 +12,9 @@ export function ShopGrid({ products }: { products: StoreProduct[] }) {
   const [sort, setSort] = useState<ShopSort>("featured");
   const shown = searchAndSort(products, query, sort);
   const searchField = useRef<HTMLInputElement>(null);
+  // Cards 3 to 6 rise in once, on arrival. The first two (the LCP images) are never hidden,
+  // and later searches or sorts do not replay it.
+  const [intro] = useState(() => new Set(shown.slice(2, 6).map((product) => product.id)));
 
   // The phone bar's Search button arrives as /shop#search.
   useEffect(() => {
@@ -57,8 +60,10 @@ export function ShopGrid({ products }: { products: StoreProduct[] }) {
           {shown.map((product, index) => (
             <li
               key={product.id}
-              className={index < 6 ? "hero-rise" : undefined}
-              style={index < 6 ? { animationDelay: `${index * 70}ms` } : undefined}
+              className={intro.has(product.id) ? "hero-rise" : undefined}
+              style={
+                intro.has(product.id) ? { animationDelay: `${(index - 2) * 70}ms` } : undefined
+              }
             >
               <ProductCard product={product} headingLevel="h2" priority={index < 2} />
             </li>

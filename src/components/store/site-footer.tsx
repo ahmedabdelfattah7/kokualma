@@ -33,7 +33,7 @@ function FooterColumn({
 export function SiteFooter() {
   return (
     <footer className="mt-auto bg-deep text-ivory">
-      <div className="mx-auto max-w-[1280px] px-5 pt-14 pb-[calc(3.5rem+var(--dock-space))] sm:px-8 sm:pt-16 sm:pb-[calc(4rem+var(--dock-space))]">
+      <div className="mx-auto max-w-[1280px] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] px-5 pt-14 pb-[calc(3.5rem+var(--dock-space))] sm:px-8 sm:pt-16 sm:pb-[calc(4rem+var(--dock-space))]">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <p className="font-display text-2xl leading-none tracking-[0.18em]">

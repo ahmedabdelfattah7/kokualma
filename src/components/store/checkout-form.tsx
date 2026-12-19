@@ -357,7 +357,7 @@ export function CheckoutForm({
         </button>
       </div>
 
-      <div className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] lg:hidden">
+      <div className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] lg:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-4">
           <div className="min-w-0">
             <p className="text-[0.65rem] tracking-[0.16em] text-muted uppercase">

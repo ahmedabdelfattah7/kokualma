@@ -21,6 +21,11 @@ describe("checkout options", () => {
     ).run();
     const set = await app.request("/api/store-info", {}, env);
     expect(await set.json()).toEqual({ whatsapp: "201000000000" });
+    await env.DB.prepare(
+      "UPDATE settings SET value = '0044 7700 900123' WHERE key = 'whatsapp_number'",
+    ).run();
+    const abroad = await app.request("/api/store-info", {}, env);
+    expect(await abroad.json()).toEqual({ whatsapp: "447700900123" });
     await env.DB.prepare("DELETE FROM settings WHERE key = 'whatsapp_number'").run();
   });
 });

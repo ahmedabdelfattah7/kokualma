@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const NON_TEXT = /^(checkbox|radio|button|submit|reset|range|file|color|image)$/;
@@ -9,6 +10,8 @@ const NON_TEXT = /^(checkbox|radio|button|submit|reset|range|file|color|image)$/
  * Bars pinned to the bottom (`.dock`) hide then, so they do not sit on top of the keyboard.
  */
 export function KeyboardWatcher() {
+  const pathname = usePathname();
+  // Also re-checked on every page change: a focused field that is removed fires no focusout.
   useEffect(() => {
     const root = document.documentElement;
     const coarse = window.matchMedia("(pointer: coarse)");
@@ -29,6 +32,7 @@ export function KeyboardWatcher() {
       document.removeEventListener("focusout", later);
       delete root.dataset.keyboard;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `pathname` only re-runs the check
+  }, [pathname]);
   return null;
 }

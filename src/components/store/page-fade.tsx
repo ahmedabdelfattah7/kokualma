@@ -22,7 +22,10 @@ export function PageFade({ children }: { children: React.ReactNode }) {
   }, [pathname]);
 
   return (
-    <div ref={content} className="flex-1">
+    <div
+      ref={content}
+      className="flex-1 ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)]"
+    >
       {children}
     </div>
   );

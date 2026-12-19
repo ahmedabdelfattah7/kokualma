@@ -16,13 +16,26 @@ export function useAddToCart(target: AddTarget) {
   const [added, setAdded] = useState(false);
   const [limit, setLimit] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const limitTimer = useRef<number | undefined>(undefined);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      window.clearTimeout(limitTimer.current);
+    },
+    [],
+  );
 
   const room = roomLeft(items, target.productId, target.maxQty);
 
-  function add(quantity = 1): boolean {
+  /** `announce` false skips the "added" sheet, for Buy now, which leaves the page. */
+  function add(quantity = 1, announce = true): boolean {
+    const say = (message: string | null) => {
+      setLimit(message);
+      window.clearTimeout(limitTimer.current);
+      if (message) limitTimer.current = window.setTimeout(() => setLimit(null), 5000);
+    };
     if (room === 0) {
-      setLimit(
+      say(
         target.maxQty < 10
           ? `Only ${target.maxQty} available, and they are already in your cart.`
           : "You have the most you can order in your cart.",
@@ -32,7 +45,9 @@ export function useAddToCart(target: AddTarget) {
     const count = Math.min(quantity, room);
     setLimit(count < quantity ? `Only ${target.maxQty} available. We added ${count}.` : null);
     updateCart((current) => addToCart(current, target.productId, count, target.maxQty));
-    announceAdded({ productId: target.productId, name: target.name, image: target.image });
+    if (announce) {
+      announceAdded({ productId: target.productId, name: target.name, image: target.image });
+    }
     setAdded(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setAdded(false), 1800);

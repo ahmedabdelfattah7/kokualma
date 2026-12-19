@@ -47,7 +47,7 @@ export function createApiRoutes(deps: RouteDeps = {}) {
   apiRoutes.get("/store-info", async (c) => {
     const raw = await readSetting(createDb(c.env.DB), "whatsapp_number");
     const phone = raw ? normalizeEgyptianPhone(raw) : null;
-    const digits = phone ? phone.slice(1) : (raw?.replace(/\D/g, "") ?? "");
+    const digits = phone ? phone.slice(1) : (raw?.replace(/\D/g, "").replace(/^00/, "") ?? "");
     c.header("Cache-Control", "public, max-age=300");
     return c.json({ whatsapp: digits.length >= 8 ? digits : null });
   });

@@ -79,7 +79,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Quick navigation"
-      className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="dock fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-ivory pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] lg:hidden"
     >
       <ul className={`mx-auto grid max-w-lg ${whatsapp ? "grid-cols-5" : "grid-cols-4"}`}>
         <li>

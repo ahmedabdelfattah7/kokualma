@@ -69,7 +69,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
         <button
           type="button"
           onClick={() => {
-            if (!inCart && !add(shown)) return;
+            if (!inCart && !add(shown, false)) return;
             router.push("/checkout");
           }}
           className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-ink px-6 py-3 text-xs font-semibold tracking-[0.16em] text-ink uppercase transition-colors hover:bg-canvas"
@@ -94,7 +94,7 @@ export function PurchasePanel({ soldOut, price, ...target }: Props) {
       <div
         inert={!barShown}
         aria-hidden={!barShown}
-        className={`dock fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-ivory px-4 py-2.5 shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] transition-[transform,opacity] duration-[250ms] ease-out lg:hidden ${
+        className={`dock fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-ivory ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] py-2.5 shadow-[0_-10px_24px_-16px_rgba(33,25,19,0.3)] transition-[transform,opacity] duration-[250ms] ease-out lg:hidden ${
           barShown ? "translate-y-0 opacity-100" : "translate-y-full opacity-0"
         }`}
       >
