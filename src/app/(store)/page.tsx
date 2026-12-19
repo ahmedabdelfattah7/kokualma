@@ -33,14 +33,15 @@ export default async function HomePage() {
 
   return (
     <main id="main" data-cached-at={cachedAt}>
-      <section aria-labelledby="hero-heading" className="bg-brand">
+      <section aria-labelledby="hero-heading" className="bg-night">
         <h1
           id="hero-heading"
           className="hero-rise px-5 py-6 text-center text-xl text-ivory sm:py-8 sm:text-3xl"
         >
           Luxury Extrait de Parfum Collection
         </h1>
-        <ul className="grid gap-px md:grid-cols-[1fr_1.5fr_1fr]">
+        {/* The photos fade up into the heading's colour, so the two read as one picture. */}
+        <ul className="relative grid gap-px md:grid-cols-[1fr_1.5fr_1fr]">
           {PANELS.map((panel) => (
             <li key={panel.href}>
               <Link
@@ -62,6 +63,10 @@ export default async function HomePage() {
               </Link>
             </li>
           ))}
+          <li
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-linear-to-b from-night to-transparent md:h-36"
+          />
         </ul>
       </section>
 
