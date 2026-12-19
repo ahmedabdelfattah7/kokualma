@@ -62,9 +62,8 @@ ids: create the D1 database and both KV namespaces, then fill them in.
 5. Build and deploy, without `SITE_NOINDEX`:
    `pnpm exec opennextjs-cloudflare build` then
    `pnpm exec opennextjs-cloudflare deploy --env production`
-6. **Right after every deploy**, call `POST /api/prototype/revalidate` with the
-   `x-revalidate-token` header. Pages are prebuilt from the database on the build computer, so
-   until then visitors can see test prices and stock.
+6. Open the shop and check prices and stock. Pages are rendered from the production database on
+   their first visit. A change made directly in the database needs a redeploy to show.
 
 Back up with `pnpm db:backup production`.
 
