@@ -338,3 +338,4 @@ Route (app)
 - Primal photo (`public/home/bottle-*.webp`, removed) replaced with the owner-supplied Rozela photo; the card links to `/product/rozella`. Deployed to staging. Lint, typecheck, 144 tests and build pass; e2e not run.
 - Deals card fades from the brand colour into the red of the Rozella photo (`--color-rozella`), deployed to staging.
 - Home title band now uses the near-black of the photos, which fade up into it (replaces the wine band). Deployed to staging.
+- Brand colour brightened to `#7d0b1b` (hover `#9b1024`), taken from the red in the Rozella photo, replacing `#320107` at the owner's request. Small text on it raised to 75% ivory for contrast. Deployed to staging.

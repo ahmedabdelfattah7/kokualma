@@ -11,7 +11,7 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-ivory/60 uppercase">
+      <p className="text-[0.7rem] font-semibold tracking-[0.2em] text-ivory/75 uppercase">
         {title}
       </p>
       <ul className="mt-2 text-sm">
@@ -93,7 +93,7 @@ export function SiteFooter() {
             <p className="mx-auto mt-4 max-w-xs text-sm lg:mx-0 leading-6 text-ivory/70">
               Luxury extrait de parfum, where artistry meets intensity in every drop.
             </p>
-            <p className="mt-4 text-xs leading-5 tracking-wide text-ivory/60">
+            <p className="mt-4 text-xs leading-5 tracking-wide text-ivory/75">
               Cash on delivery available across Egypt.
             </p>
             <SocialLinks />
@@ -123,7 +123,7 @@ export function SiteFooter() {
         <div className="mt-10 flex justify-center border-t border-ivory/15 pt-8 text-center lg:justify-start lg:text-start">
           <NewsletterForm />
         </div>
-        <div className="mt-10 flex flex-col gap-2 border-t border-ivory/15 pt-6 text-center text-xs text-ivory/60 sm:flex-row sm:items-center sm:justify-between sm:text-start">
+        <div className="mt-10 flex flex-col gap-2 border-t border-ivory/15 pt-6 text-center text-xs text-ivory/75 sm:flex-row sm:items-center sm:justify-between sm:text-start">
           <p>© {new Date().getFullYear()} KUKO ALMA. All rights reserved.</p>
           <p>Extrait de parfum · Egypt</p>
         </div>

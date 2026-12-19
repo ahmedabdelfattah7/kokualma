@@ -76,7 +76,7 @@ export default async function HomePage() {
       >
         <div className="reveal grid overflow-hidden rounded-2xl bg-brand text-ivory md:grid-cols-[1.2fr_1fr]">
           <div className="flex flex-col justify-center bg-linear-to-b from-brand from-30% to-rozella p-8 sm:p-16 md:bg-linear-to-r">
-            <p className="text-xs tracking-[0.32em] text-gold uppercase">Limited time</p>
+            <p className="text-xs tracking-[0.32em] text-ivory/75 uppercase">Limited time</p>
             <h2 id="deals-heading" className="mt-4 text-3xl sm:text-4xl">
               KUKO ALMA Signature Deals
             </h2>

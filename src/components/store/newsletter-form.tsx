@@ -23,7 +23,7 @@ export function NewsletterForm() {
       <label htmlFor="newsletter-email" className="font-display text-xl">
         Join our newsletter
       </label>
-      <p className="mt-1 text-xs text-ivory/60">By joining you agree to receive our emails.</p>
+      <p className="mt-1 text-xs text-ivory/75">By joining you agree to receive our emails.</p>
       <div className="mt-3 flex gap-2">
         <input
           id="newsletter-email"
