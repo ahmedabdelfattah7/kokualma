@@ -1,6 +1,6 @@
 # AGENTS.md — KUKO ALMA
 
-Read `PROGRESS.md` and `KUKOALMA_AGENT_PLAN.md` before doing anything. The plan is the single source of truth; `PROGRESS.md` records current state, decisions, deviations and `TODO(owner)`.
+Read `CONTEXT.md`, `PROGRESS.md` and `KUKOALMA_AGENT_PLAN.md` before doing anything. The plan is the single source of truth; `PROGRESS.md` records current state, decisions, deviations and `TODO(owner)`.
 
 ## Stack (pinned in package.json / pnpm-lock.yaml)
 
